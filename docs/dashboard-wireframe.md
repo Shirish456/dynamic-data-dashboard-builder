@@ -135,3 +135,32 @@ A responsive and interactive dashboard that displays business metrics through KP
 - Ensure navigation is accessible on smaller screens.
 
 
+## 15. React Component Planning
+
+| Component | Responsibility |
+|---|---|
+| DashboardLayout | Main dashboard structure |
+| Sidebar | Navigation menu |
+| Navbar | Header and user profile |
+| DashboardContent | Display dashboard sections |
+| KPICards | Display selected metrics |
+| ChartPanel | Display dynamic charts |
+| DatasetSelector | Select available datasets |
+| WidgetManager | Add and remove widgets |
+| DateFilter | Filter dashboard data |
+
+## 16. Component Interaction
+
+- DatasetSelector provides the selected dataset.
+- KPICards display calculated metrics.
+- ChartPanel displays selected data visually.
+- WidgetManager controls dashboard widgets.
+- DateFilter updates the displayed data based on date selection.
+
+## 17. Frontend and Backend Coordination
+
+- React frontend communicates with Spring Boot APIs.
+- Axios is used for API requests.
+- Backend responses are displayed in dashboard components.
+- Authentication is handled using the agreed backend security mechanism.
+
