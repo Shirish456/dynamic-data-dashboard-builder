@@ -1,0 +1,80 @@
+# Dashboard Wireframe – Dynamic Data Dashboard Builder
+
+## 1. Dashboard Overview
+
+The dashboard provides a simple interface to visualize business datasets using KPI cards, charts, and customizable widgets.
+
+## 2. Dashboard Layout
+
+The dashboard contains the following sections:
+
+- Sidebar Navigation
+- Top Navigation Bar
+- Dashboard Header
+- KPI Cards
+- Charts Section
+- Widget Management Section
+
+## 3. Sidebar Navigation
+
+- Dashboard
+- My Dashboards
+- Datasets
+- Widgets
+- Settings
+- Logout
+
+## 4. KPI Cards
+
+| KPI Card | Description |
+|---|---|
+| Total Revenue | Displays total revenue |
+| Total Sales | Displays total sales |
+| Total Orders | Displays total orders |
+| Total Customers | Displays total customers |
+
+## 5. Charts
+
+| Chart Type | Purpose |
+|---|---|
+| Bar Chart | Compare sales across categories |
+| Line Chart | Display revenue trends over time |
+| Pie Chart | Show category-wise distribution |
+
+## 6. Widget Management
+
+Users can:
+
+- Add widgets to the dashboard.
+- Remove unwanted widgets.
+- Select chart types.
+- Choose metrics.
+- Customize dashboard widgets.
+
+## 7. Filters
+
+- Date Range Filter
+- Dataset Selection
+- Metric Selection
+- Chart Type Selection
+
+## 8. UI Requirements
+
+- Clean and modern design.
+- Responsive layout.
+- Easy navigation.
+- Consistent colors and typography.
+- User-friendly interface.
+
+## 9. Frontend Technologies
+
+- React.js
+- HTML
+- CSS
+- JavaScript
+- Recharts
+- Axios
+
+## 10. Expected Outcome
+
+A responsive and interactive dashboard that displays business metrics through KPI cards, charts, and customizable widgets.
