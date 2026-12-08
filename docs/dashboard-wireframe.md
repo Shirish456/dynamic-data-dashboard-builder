@@ -104,3 +104,34 @@ A responsive and interactive dashboard that displays business metrics through KP
 - KPI Section: Displays four important business metrics.
 - Charts Section: Displays sales, revenue, and category data.
 
+
+## 12. Component Placement
+
+| Component | Placement |
+|---|---|
+| Sidebar | Left side |
+| Navbar | Top |
+| KPI Cards | Top of dashboard |
+| Bar Chart | Middle left |
+| Line Chart | Middle right |
+| Pie Chart | Bottom section |
+| Widget Controls | Dashboard header |
+
+## 13. User Interactions
+
+| Feature | Action | Expected Result |
+|---|---|---|
+| Date Filter | Select date | Update dashboard data |
+| Chart Selector | Select chart type | Change chart display |
+| Add Widget | Click Add | Add widget |
+| Remove Widget | Click Remove | Remove widget |
+| Dataset Selector | Select dataset | Display selected dataset |
+
+## 14. Responsive Design
+
+- Desktop: Display sidebar, KPI cards and multiple charts.
+- Tablet: Adjust card and chart layout.
+- Mobile: Stack KPI cards and charts vertically.
+- Ensure navigation is accessible on smaller screens.
+
+
