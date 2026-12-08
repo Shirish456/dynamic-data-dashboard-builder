@@ -1,0 +1,14 @@
+# Maven generated files
+**/target/
+
+# Environment secrets
+.env
+.env.*
+
+# Logs
+*.log
+
+# IDE files
+.idea/
+*.iml
+.vscode/
