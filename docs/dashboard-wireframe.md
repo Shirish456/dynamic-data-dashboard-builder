@@ -78,3 +78,29 @@ Users can:
 ## 10. Expected Outcome
 
 A responsive and interactive dashboard that displays business metrics through KPI cards, charts, and customizable widgets.
+
+## 11. Visual Dashboard Wireframe
+
+```text
+------------------------------------------------
+| Logo       Dynamic Dashboard       Profile    |
+------------------------------------------------
+| Sidebar       | Dashboard Overview            |
+|               |                               |
+| Dashboard     | [Revenue] [Sales]              |
+| My Dashboards | [Orders]  [Customers]          |
+| Datasets      |                               |
+| Widgets       |                               |
+| Settings      | [Sales Bar Chart]              |
+|               |                               |
+|               | [Revenue Line] [Category Pie]  |
+------------------------------------------------
+```
+
+### Layout Description
+
+- Header: Displays application name and user profile.
+- Sidebar: Provides navigation options.
+- KPI Section: Displays four important business metrics.
+- Charts Section: Displays sales, revenue, and category data.
+
