@@ -179,3 +179,119 @@ body {
 .sidebar-brand h2 {
   color: white;
 }
+
+
+/* Navbar interactive dropdowns */
+
+.navbar-dropdown {
+  position: relative;
+}
+
+.notification-btn,
+.user-profile {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  color: #1e293b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.notification-btn {
+  position: relative;
+  padding: 10px;
+}
+
+.notification-btn:hover,
+.user-profile:hover {
+  color: #2563eb;
+}
+
+.notification-dot {
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  position: absolute;
+  top: 5px;
+  right: 0;
+}
+
+.dropdown-arrow {
+  font-size: 13px;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 260px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+  padding: 16px;
+  z-index: 100;
+}
+
+.dropdown-menu h4 {
+  margin-bottom: 12px;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 12px 0;
+}
+
+.empty-notification {
+  color: #64748b;
+  font-size: 14px;
+  padding: 12px 0;
+}
+
+.profile-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-info p {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.profile-menu > button {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  border: none;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.profile-menu > button:hover {
+  background: #f1f5f9;
+}
+
+.dashboard-card button {
+  margin-top: 20px;
+  padding: 10px 16px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.dashboard-card button:hover {
+  background: #1d4ed8;
+}

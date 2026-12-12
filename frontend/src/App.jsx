@@ -20,16 +20,25 @@ function App() {
               <div className="dashboard-card">
                 <h3>Total Workspaces</h3>
                 <p>0</p>
+                <button onClick={() => setActivePage("Workspaces")}>
+                  View Workspaces
+                </button>
               </div>
 
               <div className="dashboard-card">
                 <h3>Total Dashboards</h3>
                 <p>0</p>
+                <button onClick={() => setActivePage("Dashboards")}>
+                  View Dashboards
+                </button>
               </div>
 
               <div className="dashboard-card">
                 <h3>Total Widgets</h3>
                 <p>0</p>
+                <button onClick={() => setActivePage("Widgets")}>
+                  View Widgets
+                </button>
               </div>
             </div>
           </>
