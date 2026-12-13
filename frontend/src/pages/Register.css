@@ -1,0 +1,88 @@
+
+.register-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f3f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.register-container {
+  width: 380px;
+  padding: 35px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.register-container h2 {
+  text-align: center;
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+
+.register-container p {
+  text-align: center;
+  color: #64748b;
+  margin-bottom: 25px;
+}
+
+.register-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.register-container input {
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 15px;
+  outline: none;
+}
+
+.register-container input:focus {
+  border-color: #2563eb;
+}
+
+.register-container button,
+.dashboard-link {
+  padding: 13px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.register-container button:hover,
+.dashboard-link:hover {
+  background: #1d4ed8;
+}
+
+.register-container button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.register-container .message {
+  margin-top: 15px;
+  color: #15803d;
+}
+.dashboard-link {
+  width: 100%;
+  margin-top: 15px;
+  padding: 13px;
+  background: #1e293b;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.dashboard-link:hover {
+  background: #334155;
+}

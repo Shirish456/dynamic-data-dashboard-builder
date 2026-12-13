@@ -1,9 +1,15 @@
 
 import { useState } from "react";
 
-function Navbar() {
+function Navbar({ onLogout }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    setShowProfile(false);
+    onLogout();
+  };
 
   return (
     <header className="navbar">
@@ -12,7 +18,6 @@ function Navbar() {
       </div>
 
       <div className="navbar-right">
-
         {/* Notifications */}
         <div className="navbar-dropdown">
           <button
@@ -75,15 +80,12 @@ function Navbar() {
                 Account Settings
               </button>
 
-              <button
-                onClick={() => alert("Logout will be connected to authentication.")}
-              >
+              <button onClick={handleLogout}>
                 Logout
               </button>
             </div>
           )}
         </div>
-
       </div>
     </header>
   );
