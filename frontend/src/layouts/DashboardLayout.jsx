@@ -2,25 +2,21 @@
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 
-function DashboardLayout({ children, activePage, onNavigate }) {
+function DashboardLayout({ children, activePage, onNavigate, onLogout }) {
   return (
     <div className="dashboard-layout">
-
       <Sidebar
         activePage={activePage}
         onNavigate={onNavigate}
       />
 
       <div className="dashboard-main">
-
-        <Navbar />
+        <Navbar onLogout={onLogout} />
 
         <main className="dashboard-content">
           {children}
         </main>
-
       </div>
-
     </div>
   );
 }
