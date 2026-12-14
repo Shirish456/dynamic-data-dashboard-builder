@@ -72,4 +72,14 @@ public class WorkspaceController {
 
         return ResponseEntity.ok(responses);
     }
+
+    @DeleteMapping("/{workspaceId}")
+    public ResponseEntity<String> deleteWorkspace(
+            @PathVariable Long workspaceId) {
+
+        workspaceService.deleteWorkspace(workspaceId);
+
+        return ResponseEntity.ok("Workspace deleted successfully");
+    }
+
 }

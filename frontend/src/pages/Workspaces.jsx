@@ -126,13 +126,31 @@ function Workspaces() {
           ) : (
             workspaces.map((workspace) => (
               <div className="workspace-card" key={workspace.id}>
-                <h3>{workspace.name}</h3>
-                <p>Workspace ID: {workspace.id}</p>
-                <p>
-                  Created:{" "}
-                  {new Date(workspace.createdAt).toLocaleString()}
-                </p>
-              </div>
+  <h3>{workspace.name}</h3>
+  <p>Workspace ID: {workspace.id}</p>
+  <p>Created: {new Date(workspace.createdAt).toLocaleString()}</p>
+
+  <button
+    className="delete-workspace-btn"
+    onClick={async () => {
+      const confirmDelete = window.confirm(
+        `Are you sure you want to delete ${workspace.name}?`
+      );
+
+      if (!confirmDelete) return;
+
+      try {
+        await api.delete(`/api/workspaces/${workspace.id}`);
+        await fetchWorkspaces();
+      } catch (err) {
+        console.error("Workspace deletion error:", err);
+        setError("Failed to delete workspace.");
+      }
+    }}
+  >
+    Delete
+  </button>
+</div>
             ))
           )}
         </div>
