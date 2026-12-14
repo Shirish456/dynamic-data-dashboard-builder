@@ -53,4 +53,18 @@ public class DashboardService {
 
         return dashboardRepository.findByWorkspace(workspace);
     }
+
+    public Dashboard getDashboardById(Long dashboardId) {
+        return dashboardRepository.findById(dashboardId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Dashboard not found"));
+    }
+
+    public void deleteDashboard(Long dashboardId) {
+        Dashboard dashboard = dashboardRepository.findById(dashboardId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Dashboard not found"));
+
+        dashboardRepository.delete(dashboard);
+    }
 }
