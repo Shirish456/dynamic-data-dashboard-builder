@@ -49,4 +49,14 @@ public class WorkspaceService {
 
         return workspaceRepository.findByOwner(owner);
     }
+
+    public void deleteWorkspace(Long workspaceId) {
+
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Workspace not found"));
+
+        workspaceRepository.delete(workspace);
+    }
+
 }
