@@ -1,3 +1,4 @@
+import Dashboards from "./pages/Dashboards";
 import Workspaces from "./pages/Workspaces";
 import api from "./services/api";
 import { useEffect, useState } from "react";
@@ -108,8 +109,7 @@ function App() {
   return <Workspaces />;
 
       case "Dashboards":
-        return <h2>Dashboards</h2>;
-
+        return <Dashboards />;
       case "Widgets":
         return <h2>Widgets</h2>;
 
