@@ -1,3 +1,5 @@
+
+import Widgets from "./pages/Widgets";
 import Dashboards from "./pages/Dashboards";
 import Workspaces from "./pages/Workspaces";
 import api from "./services/api";
@@ -15,8 +17,12 @@ function App() {
   );
 
   const [workspaces, setWorkspaces] = useState([]);
+  const [dashboardCount, setDashboardCount] = useState(0);
+  const [widgetCount, setWidgetCount] = useState(0);
+
   const [loadingWorkspaces, setLoadingWorkspaces] = useState(false);
   const [workspaceError, setWorkspaceError] = useState("");
+  const [overviewError, setOverviewError] = useState("");
 
   // Validate JWT before allowing dashboard access
   useEffect(() => {
@@ -36,26 +42,65 @@ function App() {
     validateToken();
   }, [currentView]);
 
-  // Fetch workspace data when dashboard opens
+  // Fetch workspaces, dashboards and widgets
   useEffect(() => {
     if (currentView !== "dashboard") return;
 
-    const fetchWorkspaces = async () => {
+    const fetchOverviewData = async () => {
       setLoadingWorkspaces(true);
       setWorkspaceError("");
+      setOverviewError("");
 
       try {
-        const response = await api.get("/api/workspaces/owner/8");
-        setWorkspaces(response.data);
+        // Fetch workspaces
+        const workspaceResponse = await api.get(
+          "/api/workspaces/owner/8"
+        );
+
+        const workspaceData = workspaceResponse.data;
+        setWorkspaces(workspaceData);
+
+        // Fetch dashboards belonging to all workspaces
+        const dashboardResponses = await Promise.all(
+          workspaceData.map((workspace) =>
+            api.get(
+              `/api/dashboards/workspace/${workspace.id}`
+            )
+          )
+        );
+
+        const allDashboards = dashboardResponses.flatMap(
+          (response) => response.data
+        );
+
+        setDashboardCount(allDashboards.length);
+
+        // Fetch widgets belonging to all dashboards
+        const widgetResponses = await Promise.all(
+          allDashboards.map((dashboard) =>
+            api.get(
+              `/api/widgets/dashboard/${dashboard.id}`
+            )
+          )
+        );
+
+        const allWidgets = widgetResponses.flatMap(
+          (response) => response.data
+        );
+
+        setWidgetCount(allWidgets.length);
+
       } catch (error) {
-        console.error("Workspace fetch error:", error);
-        setWorkspaceError("Unable to load workspaces.");
+        console.error("Overview data fetch error:", error);
+        setOverviewError(
+          "Unable to load dashboard or widget counts."
+        );
       } finally {
         setLoadingWorkspaces(false);
       }
     };
 
-    fetchWorkspaces();
+    fetchOverviewData();
   }, [currentView]);
 
   const renderPage = () => {
@@ -88,7 +133,14 @@ function App() {
 
               <div className="dashboard-card">
                 <h3>Total Dashboards</h3>
-                <p>0</p>
+                <p>
+                  {loadingWorkspaces
+                    ? "Loading..."
+                    : overviewError
+                    ? "--"
+                    : dashboardCount}
+                </p>
+
                 <button onClick={() => setActivePage("Dashboards")}>
                   View Dashboards
                 </button>
@@ -96,22 +148,32 @@ function App() {
 
               <div className="dashboard-card">
                 <h3>Total Widgets</h3>
-                <p>0</p>
+                <p>
+                  {loadingWorkspaces
+                    ? "Loading..."
+                    : overviewError
+                    ? "--"
+                    : widgetCount}
+                </p>
+
                 <button onClick={() => setActivePage("Widgets")}>
                   View Widgets
                 </button>
               </div>
             </div>
+
+            {overviewError && <p>{overviewError}</p>}
           </>
         );
 
       case "Workspaces":
-  return <Workspaces />;
+        return <Workspaces />;
 
       case "Dashboards":
         return <Dashboards />;
+
       case "Widgets":
-        return <h2>Widgets</h2>;
+        return <Widgets />;
 
       case "Settings":
         return <h2>Settings</h2>;
@@ -147,6 +209,8 @@ function App() {
       onLogout={() => {
         localStorage.removeItem("token");
         setWorkspaces([]);
+        setDashboardCount(0);
+        setWidgetCount(0);
         setCurrentView("login");
       }}
     >

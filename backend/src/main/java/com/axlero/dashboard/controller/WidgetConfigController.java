@@ -20,61 +20,105 @@ import java.util.Map;
 @RequestMapping("/api/widgets")
 public class WidgetConfigController {
 
-    private final WidgetConfigService widgetConfigService;
+        private final WidgetConfigService widgetConfigService;
 
-    public WidgetConfigController(
-            WidgetConfigService widgetConfigService) {
-        this.widgetConfigService = widgetConfigService;
-    }
+        public WidgetConfigController(
+                        WidgetConfigService widgetConfigService) {
+                this.widgetConfigService = widgetConfigService;
+        }
 
-    public record WidgetRequest(
-            @NotBlank @Size(max = 150) String title,
-            @NotBlank @Size(max = 50) String chartType,
-            Map<String, Object> configuration,
-            @NotNull Long dashboardId) {
-    }
+        public record WidgetRequest(
+                        @NotBlank @Size(max = 150) String title,
+                        @NotBlank @Size(max = 50) String chartType,
+                        Map<String, Object> configuration,
+                        @NotNull Long dashboardId) {
+        }
 
-    public record WidgetResponse(
-            Long id,
-            String title,
-            String chartType,
-            Map<String, Object> configuration,
-            Long dashboardId) {
-    }
+        public record WidgetUpdateRequest(
+                        @NotBlank @Size(max = 150) String title,
+                        @NotBlank @Size(max = 50) String chartType,
+                        Map<String, Object> configuration) {
+        }
 
-    @PostMapping
-    public ResponseEntity<WidgetResponse> createWidget(
-            @Valid @RequestBody WidgetRequest request) {
+        public record WidgetResponse(
+                        Long id,
+                        String title,
+                        String chartType,
+                        Map<String, Object> configuration,
+                        Long dashboardId) {
+        }
 
-        WidgetConfig widget = widgetConfigService.createWidget(
-                request.title(),
-                request.chartType(),
-                request.configuration(),
-                request.dashboardId());
+        // Create widget
+        @PostMapping
+        public ResponseEntity<WidgetResponse> createWidget(
+                        @Valid @RequestBody WidgetRequest request) {
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(toResponse(widget));
-    }
+                WidgetConfig widget = widgetConfigService.createWidget(
+                                request.title(),
+                                request.chartType(),
+                                request.configuration(),
+                                request.dashboardId());
 
-    @GetMapping("/dashboard/{dashboardId}")
-    public ResponseEntity<List<WidgetResponse>> getWidgets(
-            @PathVariable Long dashboardId) {
+                return ResponseEntity.status(HttpStatus.CREATED)
+                                .body(toResponse(widget));
+        }
 
-        List<WidgetResponse> widgets = widgetConfigService
-                .getWidgetsByDashboard(dashboardId)
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        // Get all widgets by dashboard ID
+        @GetMapping("/dashboard/{dashboardId}")
+        public ResponseEntity<List<WidgetResponse>> getWidgets(
+                        @PathVariable Long dashboardId) {
 
-        return ResponseEntity.ok(widgets);
-    }
+                List<WidgetResponse> widgets = widgetConfigService
+                                .getWidgetsByDashboard(dashboardId)
+                                .stream()
+                                .map(this::toResponse)
+                                .toList();
 
-    private WidgetResponse toResponse(WidgetConfig widget) {
-        return new WidgetResponse(
-                widget.getId(),
-                widget.getTitle(),
-                widget.getChartType(),
-                widget.getConfiguration(),
-                widget.getDashboard().getId());
-    }
+                return ResponseEntity.ok(widgets);
+        }
+
+        // Get widget by ID
+        @GetMapping("/{widgetId}")
+        public ResponseEntity<WidgetResponse> getWidget(
+                        @PathVariable Long widgetId) {
+
+                WidgetConfig widget = widgetConfigService.getWidgetById(widgetId);
+
+                return ResponseEntity.ok(toResponse(widget));
+        }
+
+        // Update widget
+        @PutMapping("/{widgetId}")
+        public ResponseEntity<WidgetResponse> updateWidget(
+                        @PathVariable Long widgetId,
+                        @Valid @RequestBody WidgetUpdateRequest request) {
+
+                WidgetConfig widget = widgetConfigService.updateWidget(
+                                widgetId,
+                                request.title(),
+                                request.chartType(),
+                                request.configuration());
+
+                return ResponseEntity.ok(toResponse(widget));
+        }
+
+        // Delete widget
+        @DeleteMapping("/{widgetId}")
+        public ResponseEntity<String> deleteWidget(
+                        @PathVariable Long widgetId) {
+
+                widgetConfigService.deleteWidget(widgetId);
+
+                return ResponseEntity.ok("Widget deleted successfully");
+        }
+
+        // Convert entity to response
+        private WidgetResponse toResponse(WidgetConfig widget) {
+                return new WidgetResponse(
+                                widget.getId(),
+                                widget.getTitle(),
+                                widget.getChartType(),
+                                widget.getConfiguration(),
+                                widget.getDashboard().getId());
+        }
 }
