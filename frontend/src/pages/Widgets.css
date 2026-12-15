@@ -1,0 +1,232 @@
+
+.widgets-page {
+  padding: 20px;
+  color: #1f2937;
+}
+
+.widgets-header {
+  margin-bottom: 25px;
+}
+
+.widgets-header h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.widgets-header p {
+  color: #777;
+  font-size: 16px;
+}
+
+.widget-form-card {
+  background: #fff;
+  padding: 28px;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  max-width: 850px;
+  margin-bottom: 35px;
+}
+
+.widget-form-card h3,
+.widget-list-section h3 {
+  font-size: 22px;
+  margin-bottom: 22px;
+}
+
+.widget-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.widget-form-card label {
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.widget-form-card input,
+.widget-form-card select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-size: 15px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.widget-form-card input:focus,
+.widget-form-card select:focus {
+  outline: none;
+  border-color: #5145e5;
+}
+
+.widget-form-card input[type="color"] {
+  height: 48px;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.widget-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.widget-form-actions button,
+.close-widget-details {
+  padding: 13px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #5145e5;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.widget-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.widget-form-actions .cancel-widget-btn {
+  background: #6b7280;
+}
+
+.widget-error {
+  color: #dc2626;
+  margin-bottom: 15px;
+}
+
+.widget-success {
+  color: #15803d;
+  margin-bottom: 15px;
+}
+
+.widget-list-section {
+  margin-top: 30px;
+}
+
+.widget-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.managed-widget-card {
+  background: #fff;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.managed-widget-card h4 {
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.managed-widget-card p {
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.managed-widget-card small {
+  color: #888;
+}
+
+.widget-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.widget-card-actions button {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  cursor: pointer;
+}
+
+.view-widget-btn {
+  background: #5145e5;
+}
+
+.edit-widget-btn {
+  background: #2563eb;
+}
+
+.delete-widget-btn {
+  background: #dc2626;
+}
+
+.widget-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.widget-modal {
+  position: relative;
+  background: #fff;
+  width: 100%;
+  max-width: 600px;
+  padding: 35px;
+  border-radius: 15px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.widget-modal h2 {
+  margin-bottom: 25px;
+}
+
+.widget-modal p {
+  margin-bottom: 15px;
+  color: #555;
+}
+
+.widget-modal pre {
+  background: #f3f4f6;
+  padding: 15px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 15px 0;
+}
+
+.close-widget-modal {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.close-widget-details {
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .widgets-page {
+    padding: 12px;
+  }
+
+  .widget-form-card {
+    padding: 18px;
+  }
+
+  .widget-modal {
+    padding: 25px 18px;
+  }
+
+  .widget-form-actions {
+    flex-direction: column;
+  }
+}
