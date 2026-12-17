@@ -1,9 +1,10 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import api from "../services/api";
+import ChartRenderer from "../components/ChartRenderer";
 import "./Widgets.css";
 
-function Widgets() {
+function Widgets({ dataset }) {
   const [workspaces, setWorkspaces] = useState([]);
   const [dashboards, setDashboards] = useState([]);
   const [selectedWorkspace, setSelectedWorkspace] = useState("");
@@ -12,6 +13,7 @@ function Widgets() {
   const [widgets, setWidgets] = useState([]);
   const [title, setTitle] = useState("");
   const [chartType, setChartType] = useState("BAR");
+
   const [configuration, setConfiguration] = useState({
     xAxis: "Month",
     yAxis: "Revenue",
@@ -25,6 +27,78 @@ function Widgets() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  // Automatically detect category and numeric columns
+  const { categoryColumns, numericColumns } = useMemo(() => {
+    if (!dataset?.columns?.length || !dataset?.rows?.length) {
+      return {
+        categoryColumns: [],
+        numericColumns: [],
+      };
+    }
+
+    const categories = [];
+    const numbers = [];
+
+    dataset.columns.forEach((column) => {
+      const values = dataset.rows
+        .map((row) => row[column])
+        .filter(
+          (value) =>
+            value !== "" &&
+            value !== null &&
+            value !== undefined
+        );
+
+      if (values.length === 0) return;
+
+      const isNumeric = values.every(
+        (value) =>
+          typeof value === "number" ||
+          (String(value).trim() !== "" &&
+            Number.isFinite(Number(value)))
+      );
+
+      if (isNumeric) {
+        numbers.push(column);
+      } else {
+        categories.push(column);
+      }
+    });
+
+    return {
+      categoryColumns: categories,
+      numericColumns: numbers,
+    };
+  }, [dataset]);
+
+  // Use detected columns for dropdowns
+  const xAxisOptions =
+    categoryColumns.length > 0
+      ? categoryColumns
+      : dataset?.columns || ["Month", "Category"];
+
+  const yAxisOptions =
+    numericColumns.length > 0
+      ? numericColumns
+      : dataset?.columns || ["Revenue", "Sales"];
+
+  // Automatically select suitable columns after dataset upload
+  useEffect(() => {
+    if (!dataset?.columns?.length) return;
+
+    setConfiguration((previous) => ({
+      ...previous,
+
+      xAxis: xAxisOptions.includes(previous.xAxis)
+        ? previous.xAxis
+        : xAxisOptions[0],
+
+      yAxis: yAxisOptions.includes(previous.yAxis)
+        ? previous.yAxis
+        : yAxisOptions[0],
+    }));
+  }, [dataset, xAxisOptions, yAxisOptions]);
 
   // Load workspaces
   useEffect(() => {
@@ -101,14 +175,17 @@ function Widgets() {
     fetchWidgets();
   }, [selectedDashboard]);
 
+  // Reset form
   const resetForm = () => {
     setTitle("");
     setChartType("BAR");
+
     setConfiguration({
-      xAxis: "Month",
-      yAxis: "Revenue",
+      xAxis: xAxisOptions[0] || "Month",
+      yAxis: yAxisOptions[0] || "Revenue",
       color: "#4F46E5",
     });
+
     setEditingWidget(null);
   };
 
@@ -140,6 +217,7 @@ function Widgets() {
           ...payload,
           dashboardId: Number(selectedDashboard),
         });
+
         setSuccess("Widget created successfully.");
       }
 
@@ -152,7 +230,9 @@ function Widgets() {
       setWidgets(response.data);
     } catch (err) {
       console.error("Widget save error:", err);
-      setError(err.response?.data?.message || "Failed to save widget.");
+      setError(
+        err.response?.data?.message || "Failed to save widget."
+      );
     } finally {
       setSaving(false);
     }
@@ -162,6 +242,7 @@ function Widgets() {
   const handleViewWidget = async (widgetId) => {
     try {
       setError("");
+
       const response = await api.get(`/api/widgets/${widgetId}`);
       setViewingWidget(response.data);
     } catch (err) {
@@ -176,6 +257,7 @@ function Widgets() {
     setTitle(widget.title);
     setChartType(widget.chartType);
     setConfiguration(widget.configuration || {});
+
     setSuccess("");
     setError("");
 
@@ -192,6 +274,7 @@ function Widgets() {
 
     try {
       setError("");
+
       await api.delete(`/api/widgets/${widget.id}`);
 
       setWidgets((previous) =>
@@ -213,6 +296,12 @@ function Widgets() {
     }
   };
 
+  // Combine saved widget configuration with currently uploaded data
+  const getChartConfiguration = (widget) => ({
+    ...(widget.configuration || {}),
+    data: dataset?.rows || widget.configuration?.data,
+  });
+
   return (
     <div className="widgets-page">
       <div className="widgets-header">
@@ -222,6 +311,12 @@ function Widgets() {
         </div>
       </div>
 
+      {dataset && (
+        <p className="widget-success">
+          Active dataset: {dataset.fileName}
+        </p>
+      )}
+
       {error && <p className="widget-error">{error}</p>}
       {success && <p className="widget-success">{success}</p>}
 
@@ -230,12 +325,14 @@ function Widgets() {
 
         <form onSubmit={handleSubmit}>
           <label>Workspace</label>
+
           <select
             value={selectedWorkspace}
             onChange={(e) => setSelectedWorkspace(e.target.value)}
             required
           >
             <option value="">Select Workspace</option>
+
             {workspaces.map((workspace) => (
               <option key={workspace.id} value={workspace.id}>
                 {workspace.name}
@@ -244,6 +341,7 @@ function Widgets() {
           </select>
 
           <label>Dashboard</label>
+
           <select
             value={selectedDashboard}
             onChange={(e) => setSelectedDashboard(e.target.value)}
@@ -251,6 +349,7 @@ function Widgets() {
             disabled={!dashboards.length}
           >
             <option value="">Select Dashboard</option>
+
             {dashboards.map((dashboard) => (
               <option key={dashboard.id} value={dashboard.id}>
                 {dashboard.title}
@@ -259,6 +358,7 @@ function Widgets() {
           </select>
 
           <label>Widget Title</label>
+
           <input
             type="text"
             placeholder="Enter widget title"
@@ -269,6 +369,7 @@ function Widgets() {
           />
 
           <label>Chart Type</label>
+
           <select
             value={chartType}
             onChange={(e) => setChartType(e.target.value)}
@@ -279,38 +380,58 @@ function Widgets() {
           </select>
 
           <label>X-Axis / Category</label>
-          <input
-            type="text"
+
+          <select
             value={configuration.xAxis || ""}
             onChange={(e) =>
-              setConfiguration({
-                ...configuration,
+              setConfiguration((previous) => ({
+                ...previous,
                 xAxis: e.target.value,
-              })
+              }))
             }
-          />
+          >
+            {xAxisOptions.map((column) => (
+              <option key={column} value={column}>
+                {column}
+              </option>
+            ))}
+          </select>
 
           <label>Y-Axis / Value</label>
-          <input
-            type="text"
+
+          <select
             value={configuration.yAxis || ""}
             onChange={(e) =>
-              setConfiguration({
-                ...configuration,
+              setConfiguration((previous) => ({
+                ...previous,
                 yAxis: e.target.value,
-              })
+              }))
             }
-          />
+          >
+            {yAxisOptions.map((column) => (
+              <option key={column} value={column}>
+                {column}
+              </option>
+            ))}
+          </select>
+
+          {dataset && numericColumns.length === 0 && (
+            <p className="widget-error">
+              No numeric columns detected. Choose a suitable numeric
+              column in your dataset.
+            </p>
+          )}
 
           <label>Chart Color</label>
+
           <input
             type="color"
             value={configuration.color || "#4F46E5"}
             onChange={(e) =>
-              setConfiguration({
-                ...configuration,
+              setConfiguration((previous) => ({
+                ...previous,
                 color: e.target.value,
-              })
+              }))
             }
           />
 
@@ -343,7 +464,9 @@ function Widgets() {
         )}
 
         {selectedWorkspace && dashboards.length === 0 && (
-          <p>No dashboards found in this workspace. Create a dashboard first.</p>
+          <p>
+            No dashboards found in this workspace. Create a dashboard first.
+          </p>
         )}
       </div>
 
@@ -359,8 +482,17 @@ function Widgets() {
             {widgets.map((widget) => (
               <div className="managed-widget-card" key={widget.id}>
                 <h4>{widget.title}</h4>
+
                 <p>Chart Type: {widget.chartType}</p>
+
                 <small>Widget ID: {widget.id}</small>
+
+                <div className="widget-chart-preview">
+                  <ChartRenderer
+                    chartType={widget.chartType}
+                    configuration={getChartConfiguration(widget)}
+                  />
+                </div>
 
                 <div className="widget-card-actions">
                   <button
@@ -401,13 +533,33 @@ function Widgets() {
             </button>
 
             <h2>Widget Details</h2>
-            <p><strong>Title:</strong> {viewingWidget.title}</p>
-            <p><strong>Chart Type:</strong> {viewingWidget.chartType}</p>
-            <p><strong>Widget ID:</strong> {viewingWidget.id}</p>
-            <p><strong>Dashboard ID:</strong> {viewingWidget.dashboardId}</p>
+
+            <p>
+              <strong>Title:</strong> {viewingWidget.title}
+            </p>
+
+            <p>
+              <strong>Chart Type:</strong> {viewingWidget.chartType}
+            </p>
+
+            <p>
+              <strong>Widget ID:</strong> {viewingWidget.id}
+            </p>
+
+            <p>
+              <strong>Dashboard ID:</strong>{" "}
+              {viewingWidget.dashboardId}
+            </p>
 
             <h4>Configuration</h4>
-            <pre>{JSON.stringify(viewingWidget.configuration, null, 2)}</pre>
+
+            <pre>
+              {JSON.stringify(
+                viewingWidget.configuration,
+                null,
+                2
+              )}
+            </pre>
 
             <button
               className="close-widget-details"

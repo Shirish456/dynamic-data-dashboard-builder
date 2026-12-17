@@ -1,4 +1,5 @@
-
+import ChartPreview from "./pages/ChartPreview";
+import DatasetUpload from "./pages/DatasetUpload";
 import Widgets from "./pages/Widgets";
 import Dashboards from "./pages/Dashboards";
 import Workspaces from "./pages/Workspaces";
@@ -19,7 +20,15 @@ function App() {
   const [workspaces, setWorkspaces] = useState([]);
   const [dashboardCount, setDashboardCount] = useState(0);
   const [widgetCount, setWidgetCount] = useState(0);
-
+  const [dataset, setDataset] = useState(() => {
+  try {
+    const savedDataset = localStorage.getItem("dashboardDataset");
+    return savedDataset ? JSON.parse(savedDataset) : null;
+  } catch (error) {
+    console.error("Unable to restore dataset:", error);
+    return null;
+  }
+});
   const [loadingWorkspaces, setLoadingWorkspaces] = useState(false);
   const [workspaceError, setWorkspaceError] = useState("");
   const [overviewError, setOverviewError] = useState("");
@@ -41,7 +50,16 @@ function App() {
 
     validateToken();
   }, [currentView]);
-
+  useEffect(() => {
+  if (dataset) {
+    localStorage.setItem(
+      "dashboardDataset",
+      JSON.stringify(dataset)
+    );
+  } else {
+    localStorage.removeItem("dashboardDataset");
+  }
+}, [dataset]);
   // Fetch workspaces, dashboards and widgets
   useEffect(() => {
     if (currentView !== "dashboard") return;
@@ -173,7 +191,17 @@ function App() {
         return <Dashboards />;
 
       case "Widgets":
-        return <Widgets />;
+        return <Widgets dataset={dataset} />;
+
+      case "Dataset Upload":
+  return (
+    <DatasetUpload
+      dataset={dataset}
+      onDatasetLoaded={setDataset}
+    />
+  );
+      case "Chart Preview":
+        return <ChartPreview />;
 
       case "Settings":
         return <h2>Settings</h2>;

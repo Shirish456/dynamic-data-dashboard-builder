@@ -1,12 +1,14 @@
 
 function Sidebar({ activePage, onNavigate }) {
   const menuItems = [
-    "Overview",
-    "Workspaces",
-    "Dashboards",
-    "Widgets",
-    "Settings"
-  ];
+  "Overview",
+  "Workspaces",
+  "Dashboards",
+  "Widgets",
+  "Dataset Upload",
+  "Chart Preview",
+  "Settings"
+];
 
   return (
     <aside className="sidebar">
