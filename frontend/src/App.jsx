@@ -20,15 +20,7 @@ function App() {
   const [workspaces, setWorkspaces] = useState([]);
   const [dashboardCount, setDashboardCount] = useState(0);
   const [widgetCount, setWidgetCount] = useState(0);
-  const [dataset, setDataset] = useState(() => {
-  try {
-    const savedDataset = localStorage.getItem("dashboardDataset");
-    return savedDataset ? JSON.parse(savedDataset) : null;
-  } catch (error) {
-    console.error("Unable to restore dataset:", error);
-    return null;
-  }
-});
+  const [dataset, setDataset] = useState(null);
   const [loadingWorkspaces, setLoadingWorkspaces] = useState(false);
   const [workspaceError, setWorkspaceError] = useState("");
   const [overviewError, setOverviewError] = useState("");
@@ -50,16 +42,7 @@ function App() {
 
     validateToken();
   }, [currentView]);
-  useEffect(() => {
-  if (dataset) {
-    localStorage.setItem(
-      "dashboardDataset",
-      JSON.stringify(dataset)
-    );
-  } else {
-    localStorage.removeItem("dashboardDataset");
-  }
-}, [dataset]);
+  
   // Fetch workspaces, dashboards and widgets
   useEffect(() => {
     if (currentView !== "dashboard") return;

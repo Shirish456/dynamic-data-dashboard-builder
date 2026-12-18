@@ -2,37 +2,69 @@
 import { useEffect, useState } from "react";
 import Papa from "papaparse";
 import * as XLSX from "xlsx";
+import api from "../services/api";
 import "./DatasetUpload.css";
 
-function DatasetUpload({ dataset, onDatasetLoaded }) {
-  const [fileName, setFileName] = useState(dataset?.fileName || "");
-const [columns, setColumns] = useState(dataset?.columns || []);
-const [data, setData] = useState(dataset?.rows || []);
-const [error, setError] = useState("");
-const [dragging, setDragging] = useState(false);
+function DatasetUpload({ onDatasetLoaded }) {
+  const [fileName, setFileName] = useState("");
+  const [columns, setColumns] = useState([]);
+  const [data, setData] = useState([]);
+  const [datasetId, setDatasetId] = useState(null);
+  const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-useEffect(() => {
-  setFileName(dataset?.fileName || "");
-  setColumns(dataset?.columns || []);
-  setData(dataset?.rows || []);
-}, [dataset]);
-const handleRemoveDataset = () => {
-  const confirmRemove = window.confirm(
-    "Are you sure you want to remove this dataset?"
-  );
+  // Restore dataset from PostgreSQL
+  useEffect(() => {
+    const loadDataset = async () => {
+      setLoading(true);
 
-  if (!confirmRemove) return;
+      try {
+        const response = await api.get("/api/datasets");
+        const datasets = response.data;
 
-  setFileName("");
-  setColumns([]);
-  setData([]);
-  setError("");
+        if (datasets && datasets.length > 0) {
+          const latestDataset = datasets[datasets.length - 1];
 
-  if (onDatasetLoaded) {
-    onDatasetLoaded(null);
-  }
-};
-  const handleParsedData = (rows, name) => {
+          const restoredDataset = {
+            id: latestDataset.id,
+            fileName: latestDataset.fileName,
+            fileType: latestDataset.fileType,
+            columns: JSON.parse(latestDataset.columnsJson),
+            rows: JSON.parse(latestDataset.dataJson)
+          };
+
+          setDatasetId(restoredDataset.id);
+          setFileName(restoredDataset.fileName);
+          setColumns(restoredDataset.columns);
+          setData(restoredDataset.rows);
+
+          onDatasetLoaded?.(restoredDataset);
+        } else {
+          clearDatasetState();
+        }
+      } catch (error) {
+        console.error("Unable to load datasets:", error);
+        setError("Unable to load datasets from the server.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDataset();
+  }, [onDatasetLoaded]);
+
+  // Clear dataset from React state
+  const clearDatasetState = () => {
+    setDatasetId(null);
+    setFileName("");
+    setColumns([]);
+    setData([]);
+    onDatasetLoaded?.(null);
+  };
+
+  // Upload parsed dataset to PostgreSQL
+  const handleParsedData = async (rows, name) => {
     if (!rows || rows.length === 0) {
       setError("The uploaded file is empty or has no valid data.");
       return;
@@ -45,27 +77,78 @@ const handleRemoveDataset = () => {
       return;
     }
 
-    setFileName(name);
-    setColumns(detectedColumns);
-    setData(rows);
-    setError("");
+    try {
+      setLoading(true);
+      setError("");
 
-    if (onDatasetLoaded) {
-      onDatasetLoaded({
+      const fileType = name.split(".").pop().toUpperCase();
+
+      const response = await api.post("/api/datasets", {
         fileName: name,
+        fileType,
         columns: detectedColumns,
         rows
       });
+
+      const savedDataset = {
+        id: response.data.id,
+        fileName: response.data.fileName,
+        fileType: response.data.fileType,
+        columns: JSON.parse(response.data.columnsJson),
+        rows: JSON.parse(response.data.dataJson)
+      };
+
+      setDatasetId(savedDataset.id);
+      setFileName(savedDataset.fileName);
+      setColumns(savedDataset.columns);
+      setData(savedDataset.rows);
+
+      onDatasetLoaded?.(savedDataset);
+    } catch (error) {
+      console.error("Dataset upload failed:", error);
+
+      setError(
+        error.response?.data?.message ||
+        "Unable to save dataset to the server. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
+  // Remove dataset from PostgreSQL
+  const handleRemoveDataset = async () => {
+    const confirmRemove = window.confirm(
+      "Are you sure you want to remove this dataset?"
+    );
+
+    if (!confirmRemove) return;
+
+    try {
+      setLoading(true);
+      setError("");
+
+      if (datasetId !== null) {
+        await api.delete(`/api/datasets/${datasetId}`);
+      }
+
+      clearDatasetState();
+    } catch (error) {
+      console.error("Dataset deletion failed:", error);
+
+      setError(
+        "Unable to remove dataset from the server. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Process uploaded file
   const processFile = (file) => {
     if (!file) return;
 
     setError("");
-    setFileName("");
-    setColumns([]);
-    setData([]);
 
     const extension = file.name.split(".").pop().toLowerCase();
 
@@ -81,7 +164,9 @@ const handleRemoveDataset = () => {
         complete: (results) => {
           handleParsedData(results.data, file.name);
         },
-        error: () => setError("Unable to read CSV file.")
+        error: () => {
+          setError("Unable to read CSV file.");
+        }
       });
     } else {
       const reader = new FileReader();
@@ -105,7 +190,10 @@ const handleRemoveDataset = () => {
         }
       };
 
-      reader.onerror = () => setError("Unable to read file.");
+      reader.onerror = () => {
+        setError("Unable to read Excel file.");
+      };
+
       reader.readAsArrayBuffer(file);
     }
   };
@@ -169,6 +257,7 @@ const handleRemoveDataset = () => {
               type="file"
               accept=".csv,.xlsx,.xls"
               onChange={handleFileChange}
+              disabled={loading}
             />
           </label>
 
@@ -176,6 +265,8 @@ const handleRemoveDataset = () => {
             Supported formats: CSV, XLSX, XLS
           </span>
         </div>
+
+        {loading && <p>Processing dataset...</p>}
 
         {error && (
           <div className="dataset-error">
@@ -187,22 +278,27 @@ const handleRemoveDataset = () => {
       {fileName && (
         <>
           <div className="dataset-file-info">
-            <div className="file-icon">CSV</div>
-           <div className="file-details">
-  <strong>{fileName}</strong>
-  <span>Dataset uploaded successfully</span>
-</div>
+            <div className="file-icon">
+              {fileName.split(".").pop().toUpperCase()}
+            </div>
 
-<div className="dataset-file-actions">
-  <button
-    type="button"
-    className="remove-dataset-button"
-    onClick={handleRemoveDataset}
-  >
-    Remove Dataset
-  </button>
-</div>
-            <span className="success-label">✓ Uploaded</span>
+            <div className="file-details">
+              <strong>{fileName}</strong>
+              <span>Dataset uploaded successfully</span>
+            </div>
+
+            <div className="dataset-file-actions">
+              <span className="success-label">✓ Uploaded</span>
+
+              <button
+                type="button"
+                className="remove-dataset-button"
+                onClick={handleRemoveDataset}
+                disabled={loading}
+              >
+                Remove Dataset
+              </button>
+            </div>
           </div>
 
           <div className="dataset-stats">
