@@ -37,6 +37,15 @@ public class DatasetController {
         dataset.setColumnCount(request.columns().size());
         dataset.setColumnsJson(objectMapper.writeValueAsString(request.columns()));
         dataset.setDataJson(objectMapper.writeValueAsString(request.rows()));
+        // Store each dataset row separately in the dataset_rows table
+        for (Map<String, Object> rowData : request.rows()) {
+
+            DatasetRow datasetRow = new DatasetRow();
+
+            datasetRow.setRowData(objectMapper.valueToTree(rowData));
+
+            dataset.addDatasetRow(datasetRow);
+        }
 
         Dataset savedDataset = datasetService.saveDataset(
                 dataset, userDetails.getUsername());

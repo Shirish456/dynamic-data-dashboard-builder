@@ -4,6 +4,8 @@ package com.axlero.dashboard;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "datasets")
@@ -103,5 +105,22 @@ public class Dataset {
 
     public void setOwner(com.axlero.dashboard.entity.User owner) {
         this.owner = owner;
+    }
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "dataset", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DatasetRow> datasetRows = new ArrayList<>();
+
+    public List<DatasetRow> getDatasetRows() {
+        return datasetRows;
+    }
+
+    public void setDatasetRows(List<DatasetRow> datasetRows) {
+        this.datasetRows = datasetRows;
+    }
+
+    public void addDatasetRow(DatasetRow row) {
+        datasetRows.add(row);
+        row.setDataset(this);
     }
 }
