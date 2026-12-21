@@ -5,6 +5,18 @@ import ChartRenderer from "../components/ChartRenderer";
 function ChartPreview() {
   const [chartType, setChartType] = useState("BAR");
 
+  const chartTypes = [
+    { value: "BAR", label: "Bar Chart" },
+    { value: "LINE", label: "Line Chart" },
+    { value: "PIE", label: "Pie Chart" },
+    { value: "AREA", label: "Area Chart" },
+    { value: "SCATTER", label: "Scatter Chart" },
+    { value: "HORIZONTAL_BAR", label: "Horizontal Bar Chart" },
+    { value: "COMBO", label: "Combo Chart" },
+    { value: "RADAR", label: "Radar Chart" },
+    { value: "STACKED_BAR", label: "Stacked Bar Chart" }
+  ];
+
   return (
     <div style={{ padding: "25px" }}>
       <h2>Dynamic Chart Preview</h2>
@@ -20,9 +32,11 @@ function ChartPreview() {
           borderRadius: "6px"
         }}
       >
-        <option value="BAR">Bar Chart</option>
-        <option value="LINE">Line Chart</option>
-        <option value="PIE">Pie Chart</option>
+        {chartTypes.map((chart) => (
+          <option key={chart.value} value={chart.value}>
+            {chart.label}
+          </option>
+        ))}
       </select>
 
       <div
@@ -33,7 +47,9 @@ function ChartPreview() {
           borderRadius: "10px"
         }}
       >
-        <h3>{chartType} Chart</h3>
+        <h3>
+          {chartTypes.find((chart) => chart.value === chartType)?.label}
+        </h3>
 
         <ChartRenderer
           chartType={chartType}

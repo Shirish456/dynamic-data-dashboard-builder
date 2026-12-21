@@ -17,6 +17,7 @@ function Widgets({ dataset }) {
   const [configuration, setConfiguration] = useState({
     xAxis: "Month",
     yAxis: "Revenue",
+    secondaryYAxis: "Profit",
     color: "#4F46E5",
   });
 
@@ -72,33 +73,68 @@ function Widgets({ dataset }) {
     };
   }, [dataset]);
 
-  // Use detected columns for dropdowns
-  const xAxisOptions =
-    categoryColumns.length > 0
+  // Scatter charts require a numeric X-axis.
+  const xAxisOptions = useMemo(() => {
+    if (chartType === "SCATTER") {
+      return numericColumns.length > 0
+        ? numericColumns
+        : dataset?.columns || [];
+    }
+
+    return categoryColumns.length > 0
       ? categoryColumns
       : dataset?.columns || ["Month", "Category"];
+  }, [chartType, numericColumns, categoryColumns, dataset]);
 
   const yAxisOptions =
     numericColumns.length > 0
       ? numericColumns
       : dataset?.columns || ["Revenue", "Sales"];
 
+  // Second numeric column for Combo and Stacked Bar charts.
+  const secondaryYAxisOptions = numericColumns.filter(
+    (column) => column !== configuration.yAxis
+  );
+
   // Automatically select suitable columns after dataset upload
-  useEffect(() => {
-    if (!dataset?.columns?.length) return;
+  // or when the selected chart type changes.
+  
+useEffect(() => {
+  setConfiguration((previous) => {
+    const nextXAxis = xAxisOptions.includes(previous.xAxis)
+      ? previous.xAxis
+      : xAxisOptions[0] || "";
 
-    setConfiguration((previous) => ({
+    const nextYAxis = yAxisOptions.includes(previous.yAxis)
+      ? previous.yAxis
+      : yAxisOptions[0] || "";
+
+    const availableSecondaryColumns = numericColumns.filter(
+      (column) => column !== nextYAxis
+    );
+
+    const nextSecondaryYAxis =
+      availableSecondaryColumns.includes(previous.secondaryYAxis)
+        ? previous.secondaryYAxis
+        : availableSecondaryColumns[0] || "";
+
+    // Prevent unnecessary state updates and infinite rendering.
+    if (
+      previous.xAxis === nextXAxis &&
+      previous.yAxis === nextYAxis &&
+      previous.secondaryYAxis === nextSecondaryYAxis
+    ) {
+      return previous;
+    }
+
+    return {
       ...previous,
-
-      xAxis: xAxisOptions.includes(previous.xAxis)
-        ? previous.xAxis
-        : xAxisOptions[0],
-
-      yAxis: yAxisOptions.includes(previous.yAxis)
-        ? previous.yAxis
-        : yAxisOptions[0],
-    }));
-  }, [dataset, xAxisOptions, yAxisOptions]);
+      xAxis: nextXAxis,
+      yAxis: nextYAxis,
+      secondaryYAxis: nextSecondaryYAxis,
+    };
+  });
+}, [dataset, chartType, xAxisOptions, yAxisOptions, numericColumns]);
 
   // Load workspaces
   useEffect(() => {
@@ -181,8 +217,12 @@ function Widgets({ dataset }) {
     setChartType("BAR");
 
     setConfiguration({
-      xAxis: xAxisOptions[0] || "Month",
-      yAxis: yAxisOptions[0] || "Revenue",
+      xAxis: categoryColumns[0] || "Month",
+      yAxis: numericColumns[0] || "Revenue",
+      secondaryYAxis:
+        numericColumns.find(
+          (column) => column !== numericColumns[0]
+        ) || "",
       color: "#4F46E5",
     });
 
@@ -195,6 +235,39 @@ function Widgets({ dataset }) {
 
     if (!title.trim() || !selectedDashboard) {
       setError("Enter a title and select a dashboard.");
+      return;
+    }
+
+    if (!configuration.xAxis || !configuration.yAxis) {
+      setError("Select valid X-axis and Y-axis columns.");
+      return;
+    }
+
+    if (
+      ["COMBO", "STACKED_BAR"].includes(chartType) &&
+      (!configuration.secondaryYAxis ||
+        configuration.secondaryYAxis === configuration.yAxis)
+    ) {
+      setError(
+        "Select a second numeric column for this chart type."
+      );
+      return;
+    }
+
+    if (
+      ["COMBO", "STACKED_BAR"].includes(chartType) &&
+      numericColumns.length < 2
+    ) {
+      setError(
+        "This chart requires at least two numeric columns in your dataset."
+      );
+      return;
+    }
+
+    if (chartType === "SCATTER" && numericColumns.length < 2) {
+      setError(
+        "Scatter Chart requires at least two numeric columns."
+      );
       return;
     }
 
@@ -302,6 +375,18 @@ function Widgets({ dataset }) {
     data: dataset?.rows || widget.configuration?.data,
   });
 
+  const chartTypes = [
+    { value: "BAR", label: "Bar Chart" },
+    { value: "LINE", label: "Line Chart" },
+    { value: "PIE", label: "Pie Chart" },
+    { value: "AREA", label: "Area Chart" },
+    { value: "SCATTER", label: "Scatter Chart" },
+    { value: "HORIZONTAL_BAR", label: "Horizontal Bar Chart" },
+    { value: "COMBO", label: "Combo Chart" },
+    { value: "RADAR", label: "Radar Chart" },
+    { value: "STACKED_BAR", label: "Stacked Bar Chart" },
+  ];
+
   return (
     <div className="widgets-page">
       <div className="widgets-header">
@@ -374,12 +459,18 @@ function Widgets({ dataset }) {
             value={chartType}
             onChange={(e) => setChartType(e.target.value)}
           >
-            <option value="BAR">Bar Chart</option>
-            <option value="LINE">Line Chart</option>
-            <option value="PIE">Pie Chart</option>
+            {chartTypes.map((chart) => (
+              <option key={chart.value} value={chart.value}>
+                {chart.label}
+              </option>
+            ))}
           </select>
 
-          <label>X-Axis / Category</label>
+          <label>
+            {chartType === "SCATTER"
+              ? "X-Axis / Numeric Value"
+              : "X-Axis / Category"}
+          </label>
 
           <select
             value={configuration.xAxis || ""}
@@ -415,10 +506,46 @@ function Widgets({ dataset }) {
             ))}
           </select>
 
+          {["COMBO", "STACKED_BAR"].includes(chartType) && (
+            <>
+              <label>Second Y-Axis / Value</label>
+
+              <select
+                value={configuration.secondaryYAxis || ""}
+                onChange={(e) =>
+                  setConfiguration((previous) => ({
+                    ...previous,
+                    secondaryYAxis: e.target.value,
+                  }))
+                }
+              >
+                <option value="">Select second numeric column</option>
+
+                {secondaryYAxisOptions.map((column) => (
+                  <option key={column} value={column}>
+                    {column}
+                  </option>
+                ))}
+              </select>
+
+              {numericColumns.length < 2 && (
+                <p className="widget-error">
+                  This chart requires at least two numeric columns.
+                </p>
+              )}
+            </>
+          )}
+
           {dataset && numericColumns.length === 0 && (
             <p className="widget-error">
               No numeric columns detected. Choose a suitable numeric
               column in your dataset.
+            </p>
+          )}
+
+          {chartType === "SCATTER" && numericColumns.length < 2 && (
+            <p className="widget-error">
+              Scatter Chart requires at least two numeric columns.
             </p>
           )}
 
@@ -438,7 +565,14 @@ function Widgets({ dataset }) {
           <div className="widget-form-actions">
             <button
               type="submit"
-              disabled={saving || !selectedDashboard}
+              disabled={
+                saving ||
+                !selectedDashboard ||
+                (["COMBO", "STACKED_BAR"].includes(chartType) &&
+                  numericColumns.length < 2) ||
+                (chartType === "SCATTER" &&
+                  numericColumns.length < 2)
+              }
             >
               {saving
                 ? "Saving..."
