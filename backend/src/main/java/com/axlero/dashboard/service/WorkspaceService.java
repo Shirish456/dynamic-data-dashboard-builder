@@ -6,6 +6,8 @@ import com.axlero.dashboard.entity.Workspace;
 import com.axlero.dashboard.repository.UserRepository;
 import com.axlero.dashboard.repository.WorkspaceRepository;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,6 +25,7 @@ public class WorkspaceService {
         this.userRepository = userRepository;
     }
 
+    @CacheEvict(value = "workspacesByOwner", key = "#ownerId")
     public Workspace createWorkspace(String name, Long ownerId) {
 
         if (name == null || name.isBlank()) {
@@ -41,6 +44,7 @@ public class WorkspaceService {
         return workspaceRepository.save(workspace);
     }
 
+    @Cacheable(value = "workspacesByOwner", key = "#ownerId")
     public List<Workspace> getWorkspacesByOwner(Long ownerId) {
 
         User owner = userRepository.findById(ownerId)
@@ -50,6 +54,7 @@ public class WorkspaceService {
         return workspaceRepository.findByOwner(owner);
     }
 
+    @CacheEvict(value = "workspacesByOwner", allEntries = true)
     public void deleteWorkspace(Long workspaceId) {
 
         Workspace workspace = workspaceRepository.findById(workspaceId)
@@ -58,5 +63,4 @@ public class WorkspaceService {
 
         workspaceRepository.delete(workspace);
     }
-
 }
