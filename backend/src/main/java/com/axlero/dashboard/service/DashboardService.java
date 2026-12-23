@@ -6,6 +6,8 @@ import com.axlero.dashboard.entity.Workspace;
 import com.axlero.dashboard.repository.DashboardRepository;
 import com.axlero.dashboard.repository.WorkspaceRepository;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,6 +25,7 @@ public class DashboardService {
         this.workspaceRepository = workspaceRepository;
     }
 
+    @CacheEvict(value = "dashboardsByWorkspace", key = "#workspaceId")
     public Dashboard createDashboard(
             String title,
             String description,
@@ -45,6 +48,7 @@ public class DashboardService {
         return dashboardRepository.save(dashboard);
     }
 
+    @Cacheable(value = "dashboardsByWorkspace", key = "#workspaceId")
     public List<Dashboard> getDashboardsByWorkspace(Long workspaceId) {
 
         Workspace workspace = workspaceRepository.findById(workspaceId)
@@ -54,12 +58,14 @@ public class DashboardService {
         return dashboardRepository.findByWorkspace(workspace);
     }
 
+    @Cacheable(value = "dashboardsById", key = "#dashboardId")
     public Dashboard getDashboardById(Long dashboardId) {
         return dashboardRepository.findById(dashboardId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Dashboard not found"));
     }
 
+    @CacheEvict(value = { "dashboardsById", "dashboardsByWorkspace" }, allEntries = true)
     public void deleteDashboard(Long dashboardId) {
         Dashboard dashboard = dashboardRepository.findById(dashboardId)
                 .orElseThrow(() -> new IllegalArgumentException(
