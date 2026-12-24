@@ -29,6 +29,11 @@ function Widgets({ dataset }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // Search, filter and sorting states
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterChartType, setFilterChartType] = useState("ALL");
+  const [sortOrder, setSortOrder] = useState("NEWEST");
+
   // Automatically detect category and numeric columns
   const { categoryColumns, numericColumns } = useMemo(() => {
     if (!dataset?.columns?.length || !dataset?.rows?.length) {
@@ -96,45 +101,77 @@ function Widgets({ dataset }) {
     (column) => column !== configuration.yAxis
   );
 
-  // Automatically select suitable columns after dataset upload
-  // or when the selected chart type changes.
-  
-useEffect(() => {
-  setConfiguration((previous) => {
-    const nextXAxis = xAxisOptions.includes(previous.xAxis)
-      ? previous.xAxis
-      : xAxisOptions[0] || "";
+  // Search, filter and sort widgets
+  const filteredWidgets = useMemo(() => {
+    let result = [...widgets];
 
-    const nextYAxis = yAxisOptions.includes(previous.yAxis)
-      ? previous.yAxis
-      : yAxisOptions[0] || "";
-
-    const availableSecondaryColumns = numericColumns.filter(
-      (column) => column !== nextYAxis
-    );
-
-    const nextSecondaryYAxis =
-      availableSecondaryColumns.includes(previous.secondaryYAxis)
-        ? previous.secondaryYAxis
-        : availableSecondaryColumns[0] || "";
-
-    // Prevent unnecessary state updates and infinite rendering.
-    if (
-      previous.xAxis === nextXAxis &&
-      previous.yAxis === nextYAxis &&
-      previous.secondaryYAxis === nextSecondaryYAxis
-    ) {
-      return previous;
+    // Search by widget title
+    if (searchTerm.trim()) {
+      result = result.filter((widget) =>
+        widget.title
+          .toLowerCase()
+          .includes(searchTerm.trim().toLowerCase())
+      );
     }
 
-    return {
-      ...previous,
-      xAxis: nextXAxis,
-      yAxis: nextYAxis,
-      secondaryYAxis: nextSecondaryYAxis,
-    };
-  });
-}, [dataset, chartType, xAxisOptions, yAxisOptions, numericColumns]);
+    // Filter by chart type
+    if (filterChartType !== "ALL") {
+      result = result.filter(
+        (widget) => widget.chartType === filterChartType
+      );
+    }
+
+    // Sort widgets
+    if (sortOrder === "NEWEST") {
+      result.sort((a, b) => b.id - a.id);
+    } else if (sortOrder === "OLDEST") {
+      result.sort((a, b) => a.id - b.id);
+    } else if (sortOrder === "TITLE") {
+      result.sort((a, b) =>
+        a.title.localeCompare(b.title)
+      );
+    }
+
+    return result;
+  }, [widgets, searchTerm, filterChartType, sortOrder]);
+
+  // Automatically select suitable columns after dataset upload
+  // or when the selected chart type changes.
+  useEffect(() => {
+    setConfiguration((previous) => {
+      const nextXAxis = xAxisOptions.includes(previous.xAxis)
+        ? previous.xAxis
+        : xAxisOptions[0] || "";
+
+      const nextYAxis = yAxisOptions.includes(previous.yAxis)
+        ? previous.yAxis
+        : yAxisOptions[0] || "";
+
+      const availableSecondaryColumns = numericColumns.filter(
+        (column) => column !== nextYAxis
+      );
+
+      const nextSecondaryYAxis =
+        availableSecondaryColumns.includes(previous.secondaryYAxis)
+          ? previous.secondaryYAxis
+          : availableSecondaryColumns[0] || "";
+
+      if (
+        previous.xAxis === nextXAxis &&
+        previous.yAxis === nextYAxis &&
+        previous.secondaryYAxis === nextSecondaryYAxis
+      ) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        xAxis: nextXAxis,
+        yAxis: nextYAxis,
+        secondaryYAxis: nextSecondaryYAxis,
+      };
+    });
+  }, [dataset, chartType, xAxisOptions, yAxisOptions, numericColumns]);
 
   // Load workspaces
   useEffect(() => {
@@ -607,13 +644,51 @@ useEffect(() => {
       <div className="widget-list-section">
         <h3>My Widgets</h3>
 
+        {/* Search, Filter and Sort Controls */}
+        <div className="widget-controls">
+          <input
+            type="text"
+            placeholder="Search widgets by title..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+
+          <select
+            value={filterChartType}
+            onChange={(e) => setFilterChartType(e.target.value)}
+          >
+            <option value="ALL">All Chart Types</option>
+
+            {chartTypes.map((chart) => (
+              <option key={chart.value} value={chart.value}>
+                {chart.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+          >
+            <option value="NEWEST">Newest First</option>
+            <option value="OLDEST">Oldest First</option>
+            <option value="TITLE">Title (A-Z)</option>
+          </select>
+        </div>
+
+        <p className="widget-count">
+          Showing {filteredWidgets.length} of {widgets.length} widgets
+        </p>
+
         {loading ? (
           <p>Loading widgets...</p>
         ) : widgets.length === 0 ? (
           <p>No widgets found in this dashboard.</p>
+        ) : filteredWidgets.length === 0 ? (
+          <p>No widgets match your search or filter.</p>
         ) : (
           <div className="widget-list">
-            {widgets.map((widget) => (
+            {filteredWidgets.map((widget) => (
               <div className="managed-widget-card" key={widget.id}>
                 <h4>{widget.title}</h4>
 
