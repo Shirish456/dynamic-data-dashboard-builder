@@ -38,7 +38,7 @@ function DatasetUpload({ onDatasetLoaded }) {
           setFileName(restoredDataset.fileName);
           setColumns(restoredDataset.columns);
           setData(restoredDataset.rows);
-
+          console.log("DATASET SENT TO APP:", restoredDataset);
           onDatasetLoaded?.(restoredDataset);
         } else {
           clearDatasetState();

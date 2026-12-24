@@ -20,6 +20,11 @@ function Widgets({ dataset }) {
     secondaryYAxis: "Profit",
     color: "#4F46E5",
   });
+  // Metric calculation states
+const [dataMode, setDataMode] = useState("RAW");
+const [metricOperation, setMetricOperation] = useState("SUM");
+const [metricField, setMetricField] = useState("");
+const [metricGroupBy, setMetricGroupBy] = useState("");
 
   const [editingWidget, setEditingWidget] = useState(null);
   const [viewingWidget, setViewingWidget] = useState(null);
@@ -100,7 +105,11 @@ function Widgets({ dataset }) {
   const secondaryYAxisOptions = numericColumns.filter(
     (column) => column !== configuration.yAxis
   );
-
+  // Available fields for metric calculation
+const metricFieldOptions =
+  metricOperation === "COUNT"
+    ? dataset?.columns || []
+    : numericColumns;
   // Search, filter and sort widgets
   const filteredWidgets = useMemo(() => {
     let result = [...widgets];
@@ -137,6 +146,7 @@ function Widgets({ dataset }) {
 
   // Automatically select suitable columns after dataset upload
   // or when the selected chart type changes.
+
   useEffect(() => {
     setConfiguration((previous) => {
       const nextXAxis = xAxisOptions.includes(previous.xAxis)
@@ -172,7 +182,26 @@ function Widgets({ dataset }) {
       };
     });
   }, [dataset, chartType, xAxisOptions, yAxisOptions, numericColumns]);
+  // Set default metric fields when dataset changes
+useEffect(() => {
+  if (!dataset?.columns?.length) {
+    setMetricField("");
+    setMetricGroupBy("");
+    return;
+  }
 
+  setMetricField((previous) =>
+    metricFieldOptions.includes(previous)
+      ? previous
+      : metricFieldOptions[0] || ""
+  );
+
+  setMetricGroupBy((previous) =>
+    categoryColumns.includes(previous)
+      ? previous
+      : categoryColumns[0] || ""
+  );
+}, [dataset, metricOperation, metricFieldOptions, categoryColumns]);
   // Load workspaces
   useEffect(() => {
     const fetchWorkspaces = async () => {
@@ -265,7 +294,87 @@ function Widgets({ dataset }) {
 
     setEditingWidget(null);
   };
+  // Calculate metric using backend API
+const handleCalculateMetric = async () => {
+  if (!dataset?.id) {
+    setError("Please upload a dataset first.");
+    return;
+  }
 
+  if (!metricField) {
+    setError("Please select a metric field.");
+    return;
+  }
+
+  if (
+    metricOperation !== "COUNT" &&
+    !numericColumns.includes(metricField)
+  ) {
+    setError("Select a numeric field for this operation.");
+    return;
+  }
+
+  try {
+    setSaving(true);
+    setError("");
+    setSuccess("");
+
+    const requestPayload = {
+      datasetId: dataset.id,
+      operation: metricOperation,
+      field: metricField,
+      groupBy: metricGroupBy || null,
+      filters: [],
+      sortBy: metricGroupBy ? "value" : null,
+      sortDirection: "DESC",
+      page: 0,
+      size: 1000,
+    };
+
+    const response = await api.post(
+      "/api/metrics",
+      requestPayload
+    );
+
+    const metricResults = response.data.results || [];
+
+    const xAxisKey = metricGroupBy || "Metric";
+    const yAxisKey = metricField;
+
+    const chartData = metricResults.map((item) => ({
+      [xAxisKey]: metricGroupBy
+        ? item.group
+        : "Total",
+      [yAxisKey]: Number(item.value ?? 0),
+    }));
+
+    setConfiguration((previous) => ({
+      ...previous,
+      xAxis: xAxisKey,
+      yAxis: yAxisKey,
+      data: chartData,
+      dataMode: "METRIC",
+      metricOperation,
+      metricField,
+      metricGroupBy,
+    }));
+
+    setSuccess(
+      `Metric calculated successfully. ${chartData.length} result(s) generated.`
+    );
+
+  } catch (err) {
+    console.error("Metric calculation error:", err);
+
+    setError(
+      err.response?.data?.message ||
+      err.response?.data?.error ||
+      "Metric calculation failed. Please try again."
+    );
+  } finally {
+    setSaving(false);
+  }
+};
   // Create or update widget
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -309,10 +418,20 @@ function Widgets({ dataset }) {
     }
 
     const payload = {
-      title: title.trim(),
-      chartType,
-      configuration,
-    };
+  title: title.trim(),
+  chartType,
+  configuration: {
+    ...configuration,
+    dataMode,
+    ...(dataMode === "METRIC"
+      ? {
+          metricOperation,
+          metricField,
+          metricGroupBy,
+        }
+      : {}),
+  },
+};
 
     try {
       setSaving(true);
@@ -406,11 +525,20 @@ function Widgets({ dataset }) {
     }
   };
 
-  // Combine saved widget configuration with currently uploaded data
-  const getChartConfiguration = (widget) => ({
-    ...(widget.configuration || {}),
-    data: dataset?.rows || widget.configuration?.data,
-  });
+  // Use calculated data when available, otherwise use raw dataset
+const getChartConfiguration = (widget) => {
+  const savedConfiguration = widget.configuration || {};
+
+  const chartData =
+    savedConfiguration.dataMode === "METRIC"
+      ? savedConfiguration.data
+      : dataset?.rows || savedConfiguration.data;
+
+  return {
+    ...savedConfiguration,
+    data: chartData,
+  };
+};
 
   const chartTypes = [
     { value: "BAR", label: "Bar Chart" },
@@ -502,6 +630,85 @@ function Widgets({ dataset }) {
               </option>
             ))}
           </select>
+          {/* DATA CALCULATION MODE */}
+<label>Data Calculation Mode</label>
+
+<select
+  value={dataMode}
+  onChange={(e) => setDataMode(e.target.value)}
+>
+  <option value="RAW">Raw Dataset</option>
+  <option value="METRIC">Calculated Data</option>
+</select>
+
+{dataMode === "METRIC" && (
+  <>
+    <label>Metric Operation</label>
+
+    <select
+      value={metricOperation}
+      onChange={(e) => setMetricOperation(e.target.value)}
+    >
+      <option value="SUM">SUM</option>
+      <option value="AVG">AVERAGE</option>
+      <option value="COUNT">COUNT</option>
+      <option value="MIN">MINIMUM</option>
+      <option value="MAX">MAXIMUM</option>
+    </select>
+
+    <label>Metric Field</label>
+
+    <select
+      value={metricField}
+      onChange={(e) => setMetricField(e.target.value)}
+      required
+    >
+      <option value="">Select metric field</option>
+
+      {metricFieldOptions.map((column) => (
+        <option key={column} value={column}>
+          {column}
+        </option>
+      ))}
+    </select>
+
+    <label>Group By (Optional)</label>
+
+    <select
+      value={metricGroupBy}
+      onChange={(e) => setMetricGroupBy(e.target.value)}
+    >
+      <option value="">No Grouping</option>
+
+      {categoryColumns.map((column) => (
+        <option key={column} value={column}>
+          {column}
+        </option>
+      ))}
+    </select>
+    <button
+  type="button"
+  onClick={handleCalculateMetric}
+  disabled={
+    saving ||
+    !dataset?.id ||
+    !metricField
+  }
+  style={{
+    padding: "12px 20px",
+    marginTop: "12px",
+    background: "#16a34a",
+    color: "#ffffff",
+    border: "none",
+    borderRadius: "8px",
+    fontWeight: "600",
+    cursor: "pointer",
+  }}
+>
+  {saving ? "Calculating..." : "Calculate Metric"}
+</button>
+  </>
+)}
 
           <label>
             {chartType === "SCATTER"
