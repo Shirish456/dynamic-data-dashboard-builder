@@ -6,6 +6,7 @@ import com.axlero.dashboard.service.WidgetConfigService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -22,8 +23,7 @@ public class WidgetConfigController {
 
         private final WidgetConfigService widgetConfigService;
 
-        public WidgetConfigController(
-                        WidgetConfigService widgetConfigService) {
+        public WidgetConfigController(WidgetConfigService widgetConfigService) {
                 this.widgetConfigService = widgetConfigService;
         }
 
@@ -40,12 +40,17 @@ public class WidgetConfigController {
                         Map<String, Object> configuration) {
         }
 
+        public record ReorderWidgetsRequest(
+                        @NotEmpty List<@NotNull Long> widgetIds) {
+        }
+
         public record WidgetResponse(
                         Long id,
                         String title,
                         String chartType,
                         Map<String, Object> configuration,
-                        Long dashboardId) {
+                        Long dashboardId,
+                        Integer position) {
         }
 
         // Create widget
@@ -70,6 +75,21 @@ public class WidgetConfigController {
 
                 List<WidgetResponse> widgets = widgetConfigService
                                 .getWidgetsByDashboard(dashboardId)
+                                .stream()
+                                .map(this::toResponse)
+                                .toList();
+
+                return ResponseEntity.ok(widgets);
+        }
+
+        // Reorder widgets within a dashboard
+        @PutMapping("/dashboard/{dashboardId}/reorder")
+        public ResponseEntity<List<WidgetResponse>> reorderWidgets(
+                        @PathVariable Long dashboardId,
+                        @Valid @RequestBody ReorderWidgetsRequest request) {
+
+                List<WidgetResponse> widgets = widgetConfigService
+                                .reorderWidgets(dashboardId, request.widgetIds())
                                 .stream()
                                 .map(this::toResponse)
                                 .toList();
@@ -119,6 +139,7 @@ public class WidgetConfigController {
                                 widget.getTitle(),
                                 widget.getChartType(),
                                 widget.getConfiguration(),
-                                widget.getDashboard().getId());
+                                widget.getDashboard().getId(),
+                                widget.getPosition());
         }
 }

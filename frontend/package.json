@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dnd-kit/helpers": "^0.5.4",
+    "@dnd-kit/react": "^0.5.4",
     "axios": "^1.22.0",
     "papaparse": "^5.7.2",
     "react": "^19.3.1",
