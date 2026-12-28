@@ -440,3 +440,71 @@
     flex: 1;
   }
 }
+
+/* Drag and drop widget styling */
+.managed-widget-card {
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.widget-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: grab;
+  touch-action: none;
+}
+
+.widget-drag-handle:active {
+  cursor: grabbing;
+}
+
+.managed-widget-card.dragging {
+  opacity: 0.65;
+  border: 2px dashed #4f46e5;
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.2);
+}
+
+/* Two-column widget dashboard layout */
+.widget-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+/* Compact widget cards */
+.managed-widget-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 18px;
+  overflow: hidden;
+}
+
+/* Reduce chart preview height */
+.widget-chart-preview {
+  width: 100%;
+  height: 280px;
+  min-width: 0;
+  margin: 12px 0;
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 900px) {
+  .widget-list {
+    grid-template-columns: 1fr;
+  }
+}
+.widget-chart-preview {
+  height: 320px;
+  overflow: visible;
+}

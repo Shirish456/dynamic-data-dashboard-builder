@@ -13,5 +13,7 @@ import java.util.List;
 public interface WidgetConfigRepository
         extends JpaRepository<WidgetConfig, Long> {
 
-    List<WidgetConfig> findByDashboard(Dashboard dashboard);
+    List<WidgetConfig> findByDashboardOrderByPositionAsc(Dashboard dashboard);
+
+    WidgetConfig findFirstByDashboardOrderByPositionDesc(Dashboard dashboard);
 }

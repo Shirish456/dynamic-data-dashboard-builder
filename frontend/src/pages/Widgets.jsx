@@ -1,9 +1,39 @@
 
 import { useEffect, useMemo, useState } from "react";
+import { DragDropProvider } from "@dnd-kit/react";
+import {
+  useSortable,
+  isSortable,
+} from "@dnd-kit/react/sortable";
 import api from "../services/api";
 import ChartRenderer from "../components/ChartRenderer";
 import "./Widgets.css";
+function SortableWidget({ widget, index, children }) {
+  const { ref, handleRef, isDragging } = useSortable({
+    id: widget.id,
+    index,
+  });
 
+  return (
+    <div
+      ref={ref}
+      className={`managed-widget-card ${
+        isDragging ? "dragging" : ""
+      }`}
+    >
+      <button
+        ref={handleRef}
+        type="button"
+        className="widget-drag-handle"
+        aria-label={`Drag ${widget.title} to reorder`}
+      >
+        ⠿ Drag to reorder
+      </button>
+
+      {children}
+    </div>
+  );
+}
 function Widgets({ dataset }) {
   const [workspaces, setWorkspaces] = useState([]);
   const [dashboards, setDashboards] = useState([]);
@@ -37,7 +67,7 @@ const [metricGroupBy, setMetricGroupBy] = useState("");
   // Search, filter and sorting states
   const [searchTerm, setSearchTerm] = useState("");
   const [filterChartType, setFilterChartType] = useState("ALL");
-  const [sortOrder, setSortOrder] = useState("NEWEST");
+  const [sortOrder, setSortOrder] = useState("MANUAL");
 
   // Automatically detect category and numeric columns
   const { categoryColumns, numericColumns } = useMemo(() => {
@@ -131,15 +161,17 @@ const metricFieldOptions =
     }
 
     // Sort widgets
-    if (sortOrder === "NEWEST") {
-      result.sort((a, b) => b.id - a.id);
-    } else if (sortOrder === "OLDEST") {
-      result.sort((a, b) => a.id - b.id);
-    } else if (sortOrder === "TITLE") {
-      result.sort((a, b) =>
-        a.title.localeCompare(b.title)
-      );
-    }
+    if (sortOrder === "MANUAL") {
+  result.sort((a, b) => a.position - b.position);
+} else if (sortOrder === "NEWEST") {
+  result.sort((a, b) => b.id - a.id);
+} else if (sortOrder === "OLDEST") {
+  result.sort((a, b) => a.id - b.id);
+} else if (sortOrder === "TITLE") {
+  result.sort((a, b) =>
+    a.title.localeCompare(b.title)
+  );
+}
 
     return result;
   }, [widgets, searchTerm, filterChartType, sortOrder]);
@@ -466,6 +498,49 @@ const handleCalculateMetric = async () => {
       setSaving(false);
     }
   };
+
+// Save the new widget order to PostgreSQL
+const handleDragEnd = async (event) => {
+  if (event.canceled) return;
+
+  const { source } = event.operation;
+
+  if (!isSortable(source)) return;
+
+  const { initialIndex, index: newIndex } = source;
+
+  if (initialIndex === newIndex) return;
+
+  const previousWidgets = [...widgets];
+  const reorderedWidgets = [...widgets];
+
+  const [movedWidget] = reorderedWidgets.splice(initialIndex, 1);
+  reorderedWidgets.splice(newIndex, 0, movedWidget);
+
+  const updatedWidgets = reorderedWidgets.map((widget, index) => ({
+    ...widget,
+    position: index,
+  }));
+
+  setWidgets(updatedWidgets);
+
+  try {
+    await api.put(
+      `/api/widgets/dashboard/${selectedDashboard}/reorder`,
+      {
+        widgetIds: updatedWidgets.map((widget) => widget.id),
+      }
+    );
+
+    setSuccess("Widget order saved successfully.");
+    setError("");
+  } catch (err) {
+    console.error("Widget reorder error:", err);
+    setWidgets(previousWidgets);
+    setError("Failed to save widget order.");
+    setSuccess("");
+  }
+};
 
   // View widget details
   const handleViewWidget = async (widgetId) => {
@@ -877,6 +952,7 @@ const getChartConfiguration = (widget) => {
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value)}
           >
+            <option value="MANUAL">Custom Order (Drag & Drop)</option>
             <option value="NEWEST">Newest First</option>
             <option value="OLDEST">Oldest First</option>
             <option value="TITLE">Title (A-Z)</option>
@@ -894,9 +970,14 @@ const getChartConfiguration = (widget) => {
         ) : filteredWidgets.length === 0 ? (
           <p>No widgets match your search or filter.</p>
         ) : (
-          <div className="widget-list">
-            {filteredWidgets.map((widget) => (
-              <div className="managed-widget-card" key={widget.id}>
+          <DragDropProvider onDragEnd={handleDragEnd}>
+  <div className="widget-list">
+    {filteredWidgets.map((widget, index) => (
+      <SortableWidget
+        key={widget.id}
+        widget={widget}
+        index={index}
+      >
                 <h4>{widget.title}</h4>
 
                 <p>Chart Type: {widget.chartType}</p>
@@ -932,9 +1013,10 @@ const getChartConfiguration = (widget) => {
                     Delete
                   </button>
                 </div>
-              </div>
-            ))}
-          </div>
+                  </SortableWidget>
+    ))}
+  </div>
+</DragDropProvider>
         )}
       </div>
 

@@ -4,6 +4,7 @@ package com.axlero.dashboard.entity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+
 import java.util.Map;
 import java.util.HashMap;
 
@@ -29,6 +30,10 @@ public class WidgetConfig {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "configuration", columnDefinition = "jsonb", nullable = false)
     private Map<String, Object> configuration = new HashMap<>();
+
+    // Stores the widget's display order
+    @Column(name = "position", nullable = false)
+    private Integer position = 0;
 
     public WidgetConfig() {
     }
@@ -65,12 +70,19 @@ public class WidgetConfig {
         this.dashboard = dashboard;
     }
 
-    // Step 46: Configuration getter and setter
     public Map<String, Object> getConfiguration() {
         return configuration;
     }
 
     public void setConfiguration(Map<String, Object> configuration) {
         this.configuration = configuration;
+    }
+
+    public Integer getPosition() {
+        return position;
+    }
+
+    public void setPosition(Integer position) {
+        this.position = position;
     }
 }
