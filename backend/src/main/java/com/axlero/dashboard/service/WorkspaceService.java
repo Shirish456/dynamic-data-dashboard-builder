@@ -5,7 +5,7 @@ import com.axlero.dashboard.entity.User;
 import com.axlero.dashboard.entity.Workspace;
 import com.axlero.dashboard.repository.UserRepository;
 import com.axlero.dashboard.repository.WorkspaceRepository;
-
+import com.axlero.dashboard.exception.ResourceNotFoundException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -34,7 +34,7 @@ public class WorkspaceService {
         }
 
         User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "User not found"));
 
         Workspace workspace = new Workspace();
@@ -48,7 +48,7 @@ public class WorkspaceService {
     public List<Workspace> getWorkspacesByOwner(Long ownerId) {
 
         User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "User not found"));
 
         return workspaceRepository.findByOwner(owner);
@@ -62,7 +62,7 @@ public class WorkspaceService {
     public void deleteWorkspace(Long workspaceId) {
 
         Workspace workspace = workspaceRepository.findById(workspaceId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Workspace not found"));
 
         workspaceRepository.delete(workspace);

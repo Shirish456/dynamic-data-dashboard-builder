@@ -1,9 +1,10 @@
 
 package com.axlero.dashboard.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.http.ResponseEntity;
-
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -56,5 +57,48 @@ public class GlobalExceptionHandler {
                                 .body(Map.of(
                                                 "error",
                                                 "Invalid JSON request body"));
+        }
+
+        // Handle resource not found errors
+        @ExceptionHandler(ResourceNotFoundException.class)
+        public ResponseEntity<Map<String, String>> handleResourceNotFound(
+                        ResourceNotFoundException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body(Map.of("error", ex.getMessage()));
+
+        }
+
+        // Handle database constraint violations
+        @ExceptionHandler(DataIntegrityViolationException.class)
+        public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(
+                        DataIntegrityViolationException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.CONFLICT)
+                                .body(Map.of(
+                                                "error",
+                                                "Database constraint violation. Please check your request."));
+        }
+
+        // Handle invalid path or query parameter types
+        @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+        public ResponseEntity<Map<String, String>> handleTypeMismatch(
+                        MethodArgumentTypeMismatchException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(Map.of("error", "Invalid parameter: " + ex.getName()));
+        }
+
+        // Handle unexpected server errors
+        @ExceptionHandler(Exception.class)
+        public ResponseEntity<Map<String, String>> handleUnexpectedException(
+                        Exception ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(Map.of("error", "An unexpected server error occurred."));
         }
 }

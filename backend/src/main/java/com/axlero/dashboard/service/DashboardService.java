@@ -5,7 +5,7 @@ import com.axlero.dashboard.entity.Dashboard;
 import com.axlero.dashboard.entity.Workspace;
 import com.axlero.dashboard.repository.DashboardRepository;
 import com.axlero.dashboard.repository.WorkspaceRepository;
-
+import com.axlero.dashboard.exception.ResourceNotFoundException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -37,7 +37,7 @@ public class DashboardService {
         }
 
         Workspace workspace = workspaceRepository.findById(workspaceId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Workspace not found"));
 
         Dashboard dashboard = new Dashboard();
@@ -52,7 +52,7 @@ public class DashboardService {
     public List<Dashboard> getDashboardsByWorkspace(Long workspaceId) {
 
         Workspace workspace = workspaceRepository.findById(workspaceId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Workspace not found"));
 
         return dashboardRepository.findByWorkspace(workspace);
@@ -61,14 +61,14 @@ public class DashboardService {
     @Cacheable(value = "dashboardsById", key = "#dashboardId")
     public Dashboard getDashboardById(Long dashboardId) {
         return dashboardRepository.findById(dashboardId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Dashboard not found"));
     }
 
     @CacheEvict(value = { "dashboardsById", "dashboardsByWorkspace" }, allEntries = true)
     public void deleteDashboard(Long dashboardId) {
         Dashboard dashboard = dashboardRepository.findById(dashboardId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Dashboard not found"));
 
         dashboardRepository.delete(dashboard);
