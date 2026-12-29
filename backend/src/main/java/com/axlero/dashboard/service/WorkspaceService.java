@@ -54,7 +54,11 @@ public class WorkspaceService {
         return workspaceRepository.findByOwner(owner);
     }
 
-    @CacheEvict(value = "workspacesByOwner", allEntries = true)
+    @CacheEvict(value = {
+            "workspacesByOwner",
+            "dashboardsByWorkspace",
+            "dashboardsById"
+    }, allEntries = true)
     public void deleteWorkspace(Long workspaceId) {
 
         Workspace workspace = workspaceRepository.findById(workspaceId)
