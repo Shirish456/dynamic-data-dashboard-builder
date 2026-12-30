@@ -331,3 +331,92 @@
     justify-content: space-between;
   }
 }
+
+/* ==============================
+   DARK AND LIGHT THEME SUPPORT
+============================== */
+
+.dataset-page {
+  background: var(--app-bg);
+  color: var(--text-primary);
+}
+
+.dataset-header h1,
+.dataset-dropzone h3,
+.dataset-stat-card strong,
+.preview-heading h2 {
+  color: var(--text-primary);
+}
+
+.dataset-header p,
+.dataset-dropzone p,
+.dataset-stat-card span,
+.preview-heading p,
+.file-details span {
+  color: var(--text-secondary);
+}
+
+.dataset-upload-card,
+.dataset-preview-card,
+.dataset-file-info,
+.dataset-stat-card {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  box-shadow: 0 4px 16px var(--shadow-color);
+}
+
+.dataset-dropzone {
+  background: var(--surface-secondary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.dataset-dropzone.dragging {
+  background: var(--hover-bg);
+  border-color: #6366f1;
+}
+
+.dataset-table th {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.dataset-table td {
+  color: var(--text-secondary);
+  border-color: var(--border-color);
+}
+
+.dataset-table tbody tr:nth-child(even) {
+  background: var(--surface-secondary);
+}
+
+.dataset-table tbody tr:hover {
+  background: var(--hover-bg);
+}
+
+.column-tags span {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.preview-heading > span {
+  background: var(--surface-secondary);
+  color: #818cf8;
+}
+
+.remove-dataset-button {
+  background: var(--surface);
+}
+
+.remove-dataset-button:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .dataset-error {
+  background: #451f27;
+  color: #fca5a5;
+}

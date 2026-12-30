@@ -508,3 +508,79 @@
   height: 320px;
   overflow: visible;
 }
+
+/* ==============================
+   THEME SUPPORT
+============================== */
+
+.widgets-page {
+  background: var(--app-bg);
+  color: var(--text-primary);
+}
+
+.widgets-header h2,
+.widget-form-card h3,
+.widget-list-section h3,
+.managed-widget-card h4,
+.widget-modal h2 {
+  color: var(--text-primary);
+}
+
+.widgets-header p,
+.managed-widget-card p,
+.managed-widget-card small,
+.widget-count,
+.widget-modal p {
+  color: var(--text-secondary);
+}
+
+.widget-form-card,
+.managed-widget-card,
+.widget-chart-preview,
+.widget-modal {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+.widget-form-card label {
+  color: var(--text-primary);
+}
+
+.widget-form-card input,
+.widget-form-card select,
+.widget-controls input,
+.widget-controls select {
+  background: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.widget-form-card input::placeholder,
+.widget-controls input::placeholder {
+  color: var(--text-secondary);
+}
+
+.widget-modal pre {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+}
+
+.close-widget-modal {
+  color: var(--text-secondary);
+}
+
+.widget-drag-handle {
+  background: var(--surface-secondary);
+  color: #818cf8;
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .widget-error {
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .widget-success {
+  color: #86efac;
+}

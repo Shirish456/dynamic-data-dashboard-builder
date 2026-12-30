@@ -2,6 +2,7 @@
 import {
   ResponsiveContainer,
   BarChart,
+  ComposedChart,
   Bar,
   LineChart,
   Line,
@@ -211,31 +212,55 @@ function ChartRenderer({ chartType, configuration = {} }) {
           </BarChart>
         );
 
-      // 7. COMBO CHART
-      case "COMBO":
-        return (
-          <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey={xAxis} />
-            <YAxis />
-            <Tooltip />
-            <Legend />
+// 7. COMBO CHART
+case "COMBO":
+  return (
+    <ComposedChart
+      data={data}
+      margin={{
+        top: 15,
+        right: 25,
+        left: 15,
+        bottom: 10
+      }}
+      barCategoryGap="25%"
+    >
+      <CartesianGrid strokeDasharray="3 3" />
 
-            <Bar
-              dataKey={yAxis}
-              fill={chartColor}
-              name={yAxis}
-            />
+      <XAxis
+        dataKey={xAxis}
+        padding={{ left: 15, right: 15 }}
+        tickMargin={10}
+      />
 
-            <Line
-              type="monotone"
-              dataKey={configuration.secondaryYAxis || "Profit"}
-              stroke={secondaryColor}
-              strokeWidth={3}
-              name={configuration.secondaryYAxis || "Profit"}
-            />
-          </LineChart>
-        );
+      <YAxis
+        width={55}
+        tickMargin={8}
+        domain={[0, "auto"]}
+      />
+
+      <Tooltip />
+      <Legend />
+
+      <Bar
+        dataKey={yAxis}
+        fill={chartColor}
+        name={yAxis}
+        barSize={55}
+        radius={[4, 4, 0, 0]}
+      />
+
+      <Line
+        type="monotone"
+        dataKey={configuration.secondaryYAxis || "Profit"}
+        stroke={secondaryColor}
+        strokeWidth={3}
+        dot={{ r: 4 }}
+        activeDot={{ r: 6 }}
+        name={configuration.secondaryYAxis || "Profit"}
+      />
+    </ComposedChart>
+  );
 
       // 8. RADAR CHART
       case "RADAR":

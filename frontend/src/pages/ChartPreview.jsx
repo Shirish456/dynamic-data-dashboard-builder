@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import ChartRenderer from "../components/ChartRenderer";
-
+import "./ChartPreview.css";
 function ChartPreview() {
   const [chartType, setChartType] = useState("BAR");
 
@@ -18,37 +18,30 @@ function ChartPreview() {
   ];
 
   return (
-    <div style={{ padding: "25px" }}>
+    <div className="chart-preview-page">
       <h2>Dynamic Chart Preview</h2>
 
-      <label>Select Chart Type: </label>
+      <div className="chart-preview-controls">
+        <label htmlFor="chart-type">Select Chart Type:</label>
 
-      <select
-        value={chartType}
-        onChange={(e) => setChartType(e.target.value)}
-        style={{
-          padding: "10px",
-          marginLeft: "10px",
-          borderRadius: "6px"
-        }}
-      >
-        {chartTypes.map((chart) => (
-          <option key={chart.value} value={chart.value}>
-            {chart.label}
-          </option>
-        ))}
-      </select>
+        <select
+          id="chart-type"
+          value={chartType}
+          onChange={(e) => setChartType(e.target.value)}
+        >
+          {chartTypes.map((chart) => (
+            <option key={chart.value} value={chart.value}>
+              {chart.label}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <div
-        style={{
-          marginTop: "25px",
-          padding: "20px",
-          background: "#ffffff",
-          borderRadius: "10px"
-        }}
-      >
+      <div className="chart-preview-card">
         <h3>
-          {chartTypes.find((chart) => chart.value === chartType)?.label}
+          {chartTypes.find(
+            (chart) => chart.value === chartType
+          )?.label}
         </h3>
 
         <ChartRenderer

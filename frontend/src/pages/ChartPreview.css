@@ -1,0 +1,143 @@
+
+.chart-preview-page {
+  padding: 25px;
+  min-height: 100vh;
+  background: var(--app-bg);
+  color: var(--text-primary);
+}
+
+.chart-preview-page h2 {
+  color: var(--text-primary);
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.chart-preview-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.chart-preview-controls label {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.chart-preview-controls select {
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chart-preview-card {
+  margin-top: 25px;
+  padding: 20px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+.chart-preview-card h3 {
+  color: var(--text-primary);
+  margin-bottom: 15px;
+}
+
+@media (max-width: 600px) {
+  .chart-preview-page {
+    padding: 15px;
+  }
+
+  .chart-preview-page h2 {
+    font-size: 23px;
+  }
+
+  .chart-preview-card {
+    padding: 12px;
+  }
+}
+
+/* =================================
+   ADVANCED CHART TYPE SELECTOR
+================================= */
+
+.chart-preview-controls {
+  gap: 15px;
+}
+
+.chart-preview-controls label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chart-preview-controls select {
+  min-width: 220px;
+  height: 50px;
+  padding: 0 42px 0 16px;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  outline: none;
+
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease,
+              background-color 0.2s ease;
+}
+
+.chart-preview-controls select:hover {
+  border-color: #6366f1;
+}
+
+.chart-preview-controls select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+.chart-preview-controls select option {
+  background: var(--surface);
+  color: var(--text-primary);
+  padding: 12px;
+}
+
+[data-theme="dark"] .chart-preview-controls select {
+  background-color: #263449;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .chart-preview-controls select option {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+@media (max-width: 600px) {
+  .chart-preview-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .chart-preview-controls select {
+    width: 100%;
+  }
+}

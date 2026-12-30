@@ -188,3 +188,149 @@
   border-radius: 6px;
   cursor: pointer;
 }
+
+/* Navbar search */
+
+.navbar-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 280px;
+  padding: 10px 13px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #64748b;
+}
+
+.navbar-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+}
+
+.search-results {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  width: 100%;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+  padding: 8px;
+  z-index: 1200;
+}
+
+.search-results button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px;
+  border: none;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.search-results button:hover {
+  background: #f1f5f9;
+}
+
+.search-results p {
+  padding: 12px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.profile-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logout-btn {
+  color: #dc2626;
+}
+
+@media (max-width: 768px) {
+  .navbar-search {
+    width: 190px;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-search {
+    width: 130px;
+    padding: 8px;
+  }
+
+  .navbar-user-name {
+    display: none;
+  }
+
+  .notification-btn span {
+    display: none;
+  }
+}
+
+/* ==============================
+   THEME SUPPORT
+============================== */
+
+.dashboards-header h2,
+.dashboard-form-card h3,
+.dashboard-list-section h3,
+.managed-dashboard-card h4,
+.dashboard-modal h2 {
+  color: var(--text-primary);
+}
+
+.dashboards-header p,
+.managed-dashboard-card p,
+.managed-dashboard-card small,
+.dashboard-modal p {
+  color: var(--text-secondary);
+}
+
+.dashboard-form-card,
+.managed-dashboard-card,
+.dashboard-modal {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 3px 10px var(--shadow-color);
+}
+
+.dashboard-form-card label {
+  color: var(--text-primary);
+}
+
+.dashboard-form-card input,
+.dashboard-form-card select,
+.dashboard-form-card textarea {
+  background: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.dashboard-form-card input::placeholder,
+.dashboard-form-card textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+.close-modal-btn {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .dashboard-error {
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .dashboard-success {
+  color: #86efac;
+}

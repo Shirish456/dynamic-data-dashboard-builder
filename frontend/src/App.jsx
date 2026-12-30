@@ -1,16 +1,18 @@
 
-import ChartPreview from "./pages/ChartPreview";
-import DatasetUpload from "./pages/DatasetUpload";
-import Widgets from "./pages/Widgets";
-import Dashboards from "./pages/Dashboards";
-import Workspaces from "./pages/Workspaces";
+import { lazy, Suspense, useEffect, useState } from "react";
 import api from "./services/api";
-import { useEffect, useState } from "react";
-import Register from "./pages/Register";
-import Login from "./pages/Login";
 import DashboardLayout from "./layouts/DashboardLayout";
 import "./App.css";
 
+// Lazy-loaded pages
+const ChartPreview = lazy(() => import("./pages/ChartPreview"));
+const DatasetUpload = lazy(() => import("./pages/DatasetUpload"));
+const Widgets = lazy(() => import("./pages/Widgets"));
+const Dashboards = lazy(() => import("./pages/Dashboards"));
+const Workspaces = lazy(() => import("./pages/Workspaces"));
+const Register = lazy(() => import("./pages/Register"));
+const Login = lazy(() => import("./pages/Login"));
+const Settings = lazy(() => import("./pages/Settings"));
 function App() {
   const [activePage, setActivePage] = useState("Overview");
 
@@ -23,13 +25,20 @@ function App() {
   const [workspaces, setWorkspaces] = useState([]);
   const [dashboardCount, setDashboardCount] = useState(0);
   const [widgetCount, setWidgetCount] = useState(0);
+  const [datasetCount, setDatasetCount] = useState(0);
   const [dataset, setDataset] = useState(null);
 
   const [loadingWorkspaces, setLoadingWorkspaces] = useState(false);
   const [workspaceError, setWorkspaceError] = useState("");
   const [overviewError, setOverviewError] = useState("");
-
-  // Restore the latest dataset when the dashboard opens
+  const [theme, setTheme] = useState(
+  localStorage.getItem("theme") || "light"
+);
+useEffect(() => {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("theme", theme);
+}, [theme]);
+  // Restore datasets belonging to the authenticated user
   useEffect(() => {
     if (currentView !== "dashboard") return;
 
@@ -38,7 +47,9 @@ function App() {
         const response = await api.get("/api/datasets");
         const datasets = response.data;
 
-        if (datasets && datasets.length > 0) {
+        setDatasetCount(datasets.length);
+
+        if (datasets.length > 0) {
           const latestDataset = datasets[datasets.length - 1];
 
           const restoredDataset = {
@@ -55,6 +66,7 @@ function App() {
         }
       } catch (error) {
         console.error("Dataset restoration failed:", error);
+        setDatasetCount(0);
       }
     };
 
@@ -93,20 +105,16 @@ function App() {
       setOverviewError("");
 
       try {
-        // Fetch workspaces for the authenticated user
         const workspaceResponse = await api.get(
-          `/api/workspaces/owner`
+          "/api/workspaces/owner"
         );
 
         const workspaceData = workspaceResponse.data;
         setWorkspaces(workspaceData);
 
-        // Fetch dashboards belonging to all workspaces
         const dashboardResponses = await Promise.all(
           workspaceData.map((workspace) =>
-            api.get(
-              `/api/dashboards/workspace/${workspace.id}`
-            )
+            api.get(`/api/dashboards/workspace/${workspace.id}`)
           )
         );
 
@@ -116,12 +124,9 @@ function App() {
 
         setDashboardCount(allDashboards.length);
 
-        // Fetch widgets belonging to all dashboards
         const widgetResponses = await Promise.all(
           allDashboards.map((dashboard) =>
-            api.get(
-              `/api/widgets/dashboard/${dashboard.id}`
-            )
+            api.get(`/api/widgets/dashboard/${dashboard.id}`)
           )
         );
 
@@ -150,64 +155,170 @@ function App() {
         return (
           <>
             <div className="welcome-section">
-              <h2>
-                Welcome, {currentUser?.name || "User"}!
-              </h2>
-              <p>
-                Manage your workspaces and dashboards here.
-              </p>
+              <div>
+                <h2>
+                  Welcome, {currentUser?.name || "User"}!
+                </h2>
+                <p>
+                  Here's an overview of your DataBoard workspace.
+                </p>
+              </div>
             </div>
 
             <div className="dashboard-cards">
-              <div className="dashboard-card">
+
+              <div className="dashboard-card workspace-card">
+                <div className="card-top">
+                  <div className="card-icon">📁</div>
+                  <span className="card-label">WORKSPACES</span>
+                </div>
+
                 <h3>Total Workspaces</h3>
+
                 <p>
                   {loadingWorkspaces
-                    ? "Loading..."
+                    ? "..."
                     : workspaceError
                     ? "--"
                     : workspaces.length}
                 </p>
 
-                {workspaceError && <p>{workspaceError}</p>}
+                <small>Your available workspaces</small>
 
                 <button onClick={() => setActivePage("Workspaces")}>
-                  View Workspaces
+                  View Workspaces →
                 </button>
               </div>
 
-              <div className="dashboard-card">
+              <div className="dashboard-card dashboard-overview-card">
+                <div className="card-top">
+                  <div className="card-icon">📊</div>
+                  <span className="card-label">DASHBOARDS</span>
+                </div>
+
                 <h3>Total Dashboards</h3>
+
                 <p>
                   {loadingWorkspaces
-                    ? "Loading..."
+                    ? "..."
                     : overviewError
                     ? "--"
                     : dashboardCount}
                 </p>
 
+                <small>Your created dashboards</small>
+
                 <button onClick={() => setActivePage("Dashboards")}>
-                  View Dashboards
+                  View Dashboards →
                 </button>
               </div>
 
-              <div className="dashboard-card">
+              <div className="dashboard-card widget-overview-card">
+                <div className="card-top">
+                  <div className="card-icon">📈</div>
+                  <span className="card-label">WIDGETS</span>
+                </div>
+
                 <h3>Total Widgets</h3>
+
                 <p>
                   {loadingWorkspaces
-                    ? "Loading..."
+                    ? "..."
                     : overviewError
                     ? "--"
                     : widgetCount}
                 </p>
 
+                <small>Your chart visualizations</small>
+
                 <button onClick={() => setActivePage("Widgets")}>
-                  View Widgets
+                  View Widgets →
                 </button>
               </div>
+
+              <div className="dashboard-card dataset-overview-card">
+                <div className="card-top">
+                  <div className="card-icon">🗄️</div>
+                  <span className="card-label">DATASETS</span>
+                </div>
+
+                <h3>Total Datasets</h3>
+
+                <p>{datasetCount}</p>
+
+                <small>Your uploaded datasets</small>
+
+                <button onClick={() => setActivePage("Dataset Upload")}>
+                  View Datasets →
+                </button>
+              </div>
+
             </div>
 
-            {overviewError && <p>{overviewError}</p>}
+            {(workspaceError || overviewError) && (
+              <p className="overview-error">
+                {workspaceError || overviewError}
+              </p>
+            )}
+
+            <div className="quick-actions-section">
+              <div className="section-heading">
+                <h3>Quick Actions</h3>
+                <p>Quickly access your frequently used features.</p>
+              </div>
+
+              <div className="quick-actions-grid">
+
+                <button
+                  className="quick-action-card"
+                  onClick={() => setActivePage("Workspaces")}
+                >
+                  <span>📁</span>
+                  <div>
+                    <strong>Manage Workspaces</strong>
+                    <small>Create and organize workspaces</small>
+                  </div>
+                  <b>→</b>
+                </button>
+
+                <button
+                  className="quick-action-card"
+                  onClick={() => setActivePage("Dashboards")}
+                >
+                  <span>📊</span>
+                  <div>
+                    <strong>Create Dashboard</strong>
+                    <small>Build a new dashboard</small>
+                  </div>
+                  <b>→</b>
+                </button>
+
+                <button
+                  className="quick-action-card"
+                  onClick={() => setActivePage("Widgets")}
+                >
+                  <span>📈</span>
+                  <div>
+                    <strong>Manage Widgets</strong>
+                    <small>Add charts and metrics</small>
+                  </div>
+                  <b>→</b>
+                </button>
+
+                <button
+                  className="quick-action-card"
+                  onClick={() => setActivePage("Dataset Upload")}
+                >
+                  <span>🗄️</span>
+                  <div>
+                    <strong>Upload Dataset</strong>
+                    <small>Import your data files</small>
+                  </div>
+                  <b>→</b>
+                </button>
+
+              </div>
+            </div>
           </>
         );
 
@@ -232,7 +343,14 @@ function App() {
         return <ChartPreview />;
 
       case "Settings":
-        return <h2>Settings</h2>;
+        return (
+    <Settings
+      currentUser={currentUser}
+      onUserUpdated={setCurrentUser}
+      theme={theme}
+      onThemeChange={setTheme}
+    />
+  );
 
       default:
         return <h2>Page Not Found</h2>;
@@ -240,21 +358,25 @@ function App() {
   };
 
   if (currentView === "register") {
-    return (
+  return (
+    <Suspense fallback={<div className="page-loading">Loading...</div>}>
       <Register
         onGoToLogin={() => setCurrentView("login")}
       />
-    );
-  }
+    </Suspense>
+  );
+}
 
   if (currentView === "login") {
-    return (
+  return (
+    <Suspense fallback={<div className="page-loading">Loading...</div>}>
       <Login
         onLoginSuccess={() => setCurrentView("checking")}
         onGoToRegister={() => setCurrentView("register")}
       />
-    );
-  }
+    </Suspense>
+  );
+}
 
   if (currentView === "checking") {
     return <p>Verifying your session...</p>;
@@ -271,11 +393,16 @@ function App() {
         setWorkspaces([]);
         setDashboardCount(0);
         setWidgetCount(0);
+        setDatasetCount(0);
         setDataset(null);
         setCurrentView("login");
       }}
     >
-      {renderPage()}
+      <Suspense
+  fallback={<div className="page-loading">Loading page...</div>}
+>
+  {renderPage()}
+</Suspense>
     </DashboardLayout>
   );
 }
