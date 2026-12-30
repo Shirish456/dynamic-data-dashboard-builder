@@ -20,6 +20,7 @@ function DashboardLayout({
         <Navbar
           onLogout={onLogout}
           currentUser={currentUser}
+          onNavigate={onNavigate}
         />
 
         <main className="dashboard-content">

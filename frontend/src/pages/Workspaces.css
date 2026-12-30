@@ -161,3 +161,46 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* ==============================
+   THEME SUPPORT
+============================== */
+
+.workspaces-header h2,
+.workspace-card h3,
+.workspace-form-card h3 {
+  color: var(--text-primary);
+}
+
+.workspaces-header p,
+.workspace-card p {
+  color: var(--text-secondary);
+}
+
+.workspace-card,
+.workspace-form-card {
+  background: var(--surface);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+  box-shadow: 0 3px 10px var(--shadow-color);
+}
+
+.workspace-form-card input {
+  background: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.workspace-form-card input::placeholder {
+  color: var(--text-secondary);
+}
+
+.workspace-form-actions .cancel-workspace-btn {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .workspace-error {
+  background: #451f27;
+  color: #fca5a5;
+}
