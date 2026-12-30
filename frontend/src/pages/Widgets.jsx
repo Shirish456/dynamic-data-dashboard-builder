@@ -235,11 +235,25 @@ useEffect(() => {
   );
 }, [dataset, metricOperation, metricFieldOptions, categoryColumns]);
   // Load workspaces
+ 
+  // Load workspaces belonging to the authenticated user
   useEffect(() => {
     const fetchWorkspaces = async () => {
       try {
-        const response = await api.get("/api/workspaces/owner/8");
+        setError("");
+
+        const response = await api.get("/api/workspaces/owner");
+
         setWorkspaces(response.data);
+
+        if (response.data.length > 0) {
+          setSelectedWorkspace(String(response.data[0].id));
+        } else {
+          setSelectedWorkspace("");
+          setDashboards([]);
+          setSelectedDashboard("");
+          setWidgets([]);
+        }
       } catch (err) {
         console.error("Workspace loading error:", err);
         setError("Unable to load workspaces.");
@@ -248,6 +262,7 @@ useEffect(() => {
 
     fetchWorkspaces();
   }, []);
+
 
   // Load dashboards when workspace changes
   useEffect(() => {

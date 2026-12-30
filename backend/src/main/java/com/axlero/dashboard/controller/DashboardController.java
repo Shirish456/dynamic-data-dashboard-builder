@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Size;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -40,26 +41,33 @@ public class DashboardController {
                         LocalDateTime createdAt) {
         }
 
+        // Create dashboard for the authenticated user
         @PostMapping
         public ResponseEntity<DashboardResponse> createDashboard(
-                        @Valid @RequestBody DashboardRequest request) {
+                        @Valid @RequestBody DashboardRequest request,
+                        Authentication authentication) {
 
                 Dashboard dashboard = dashboardService.createDashboard(
                                 request.title(),
                                 request.description(),
-                                request.workspaceId());
+                                request.workspaceId(),
+                                authentication.getName());
 
                 DashboardResponse response = toResponse(dashboard);
 
                 return ResponseEntity.status(HttpStatus.CREATED).body(response);
         }
 
+        // Get dashboards belonging to the authenticated user's workspace
         @GetMapping("/workspace/{workspaceId}")
         public ResponseEntity<List<DashboardResponse>> getDashboards(
-                        @PathVariable Long workspaceId) {
+                        @PathVariable Long workspaceId,
+                        Authentication authentication) {
 
                 List<DashboardResponse> dashboards = dashboardService
-                                .getDashboardsByWorkspace(workspaceId)
+                                .getDashboardsByWorkspace(
+                                                workspaceId,
+                                                authentication.getName())
                                 .stream()
                                 .map(this::toResponse)
                                 .toList();
@@ -67,20 +75,28 @@ public class DashboardController {
                 return ResponseEntity.ok(dashboards);
         }
 
+        // Get dashboard details after checking ownership
         @GetMapping("/{dashboardId}")
         public ResponseEntity<DashboardResponse> getDashboard(
-                        @PathVariable Long dashboardId) {
+                        @PathVariable Long dashboardId,
+                        Authentication authentication) {
 
-                Dashboard dashboard = dashboardService.getDashboardById(dashboardId);
+                Dashboard dashboard = dashboardService.getDashboardById(
+                                dashboardId,
+                                authentication.getName());
 
                 return ResponseEntity.ok(toResponse(dashboard));
         }
 
+        // Delete only the authenticated user's dashboard
         @DeleteMapping("/{dashboardId}")
         public ResponseEntity<String> deleteDashboard(
-                        @PathVariable Long dashboardId) {
+                        @PathVariable Long dashboardId,
+                        Authentication authentication) {
 
-                dashboardService.deleteDashboard(dashboardId);
+                dashboardService.deleteDashboard(
+                                dashboardId,
+                                authentication.getName());
 
                 return ResponseEntity.ok("Dashboard deleted successfully");
         }

@@ -2,7 +2,13 @@
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 
-function DashboardLayout({ children, activePage, onNavigate, onLogout }) {
+function DashboardLayout({
+  children,
+  activePage,
+  onNavigate,
+  onLogout,
+  currentUser,
+}) {
   return (
     <div className="dashboard-layout">
       <Sidebar
@@ -11,7 +17,10 @@ function DashboardLayout({ children, activePage, onNavigate, onLogout }) {
       />
 
       <div className="dashboard-main">
-        <Navbar onLogout={onLogout} />
+        <Navbar
+          onLogout={onLogout}
+          currentUser={currentUser}
+        />
 
         <main className="dashboard-content">
           {children}

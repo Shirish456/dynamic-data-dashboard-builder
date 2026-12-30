@@ -1,7 +1,10 @@
+
 package com.axlero.dashboard;
 
 import com.axlero.dashboard.entity.User;
 import com.axlero.dashboard.repository.UserRepository;
+import com.axlero.dashboard.exception.ResourceNotFoundException;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,13 +18,15 @@ public class DatasetService {
     public DatasetService(
             DatasetRepository datasetRepository,
             UserRepository userRepository) {
+
         this.datasetRepository = datasetRepository;
         this.userRepository = userRepository;
     }
 
     private User getUser(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found"));
     }
 
     public Dataset saveDataset(Dataset dataset, String email) {
@@ -39,7 +44,8 @@ public class DatasetService {
         User user = getUser(email);
 
         return datasetRepository.findByIdAndOwner_Id(id, user.getId())
-                .orElseThrow(() -> new RuntimeException("Dataset not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Dataset not found"));
     }
 
     public void deleteDataset(Long id, String email) {

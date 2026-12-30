@@ -16,7 +16,7 @@ function Workspaces() {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/api/workspaces/owner/8");
+      const response = await api.get("/api/workspaces/owner");
       setWorkspaces(response.data);
     } catch (err) {
       console.error("Error fetching workspaces:", err);
@@ -44,7 +44,6 @@ function Workspaces() {
 
       await api.post("/api/workspaces", {
         name: workspaceName.trim(),
-        ownerId: 8,
       });
 
       setWorkspaceName("");
@@ -54,10 +53,32 @@ function Workspaces() {
     } catch (err) {
       console.error("Workspace creation error:", err);
       setError(
-        err.response?.data?.message || "Failed to create workspace."
+        err.response?.data?.error ||
+        "Failed to create workspace."
       );
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleDeleteWorkspace = async (workspace) => {
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete ${workspace.name}?`
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      setError("");
+
+      await api.delete(`/api/workspaces/${workspace.id}`);
+      await fetchWorkspaces();
+    } catch (err) {
+      console.error("Workspace deletion error:", err);
+      setError(
+        err.response?.data?.error ||
+        "Failed to delete workspace."
+      );
     }
   };
 
@@ -126,31 +147,22 @@ function Workspaces() {
           ) : (
             workspaces.map((workspace) => (
               <div className="workspace-card" key={workspace.id}>
-  <h3>{workspace.name}</h3>
-  <p>Workspace ID: {workspace.id}</p>
-  <p>Created: {new Date(workspace.createdAt).toLocaleString()}</p>
+                <h3>{workspace.name}</h3>
 
-  <button
-    className="delete-workspace-btn"
-    onClick={async () => {
-      const confirmDelete = window.confirm(
-        `Are you sure you want to delete ${workspace.name}?`
-      );
+                <p>Workspace ID: {workspace.id}</p>
 
-      if (!confirmDelete) return;
+                <p>
+                  Created:{" "}
+                  {new Date(workspace.createdAt).toLocaleString()}
+                </p>
 
-      try {
-        await api.delete(`/api/workspaces/${workspace.id}`);
-        await fetchWorkspaces();
-      } catch (err) {
-        console.error("Workspace deletion error:", err);
-        setError("Failed to delete workspace.");
-      }
-    }}
-  >
-    Delete
-  </button>
-</div>
+                <button
+                  className="delete-workspace-btn"
+                  onClick={() => handleDeleteWorkspace(workspace)}
+                >
+                  Delete
+                </button>
+              </div>
             ))
           )}
         </div>

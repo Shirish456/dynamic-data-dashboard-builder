@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Size;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -56,13 +57,15 @@ public class WidgetConfigController {
         // Create widget
         @PostMapping
         public ResponseEntity<WidgetResponse> createWidget(
-                        @Valid @RequestBody WidgetRequest request) {
+                        @Valid @RequestBody WidgetRequest request,
+                        Authentication authentication) {
 
                 WidgetConfig widget = widgetConfigService.createWidget(
                                 request.title(),
                                 request.chartType(),
                                 request.configuration(),
-                                request.dashboardId());
+                                request.dashboardId(),
+                                authentication.getName());
 
                 return ResponseEntity.status(HttpStatus.CREATED)
                                 .body(toResponse(widget));
@@ -71,10 +74,13 @@ public class WidgetConfigController {
         // Get all widgets by dashboard ID
         @GetMapping("/dashboard/{dashboardId}")
         public ResponseEntity<List<WidgetResponse>> getWidgets(
-                        @PathVariable Long dashboardId) {
+                        @PathVariable Long dashboardId,
+                        Authentication authentication) {
 
                 List<WidgetResponse> widgets = widgetConfigService
-                                .getWidgetsByDashboard(dashboardId)
+                                .getWidgetsByDashboard(
+                                                dashboardId,
+                                                authentication.getName())
                                 .stream()
                                 .map(this::toResponse)
                                 .toList();
@@ -86,10 +92,14 @@ public class WidgetConfigController {
         @PutMapping("/dashboard/{dashboardId}/reorder")
         public ResponseEntity<List<WidgetResponse>> reorderWidgets(
                         @PathVariable Long dashboardId,
-                        @Valid @RequestBody ReorderWidgetsRequest request) {
+                        @Valid @RequestBody ReorderWidgetsRequest request,
+                        Authentication authentication) {
 
                 List<WidgetResponse> widgets = widgetConfigService
-                                .reorderWidgets(dashboardId, request.widgetIds())
+                                .reorderWidgets(
+                                                dashboardId,
+                                                request.widgetIds(),
+                                                authentication.getName())
                                 .stream()
                                 .map(this::toResponse)
                                 .toList();
@@ -100,9 +110,12 @@ public class WidgetConfigController {
         // Get widget by ID
         @GetMapping("/{widgetId}")
         public ResponseEntity<WidgetResponse> getWidget(
-                        @PathVariable Long widgetId) {
+                        @PathVariable Long widgetId,
+                        Authentication authentication) {
 
-                WidgetConfig widget = widgetConfigService.getWidgetById(widgetId);
+                WidgetConfig widget = widgetConfigService.getWidgetById(
+                                widgetId,
+                                authentication.getName());
 
                 return ResponseEntity.ok(toResponse(widget));
         }
@@ -111,13 +124,15 @@ public class WidgetConfigController {
         @PutMapping("/{widgetId}")
         public ResponseEntity<WidgetResponse> updateWidget(
                         @PathVariable Long widgetId,
-                        @Valid @RequestBody WidgetUpdateRequest request) {
+                        @Valid @RequestBody WidgetUpdateRequest request,
+                        Authentication authentication) {
 
                 WidgetConfig widget = widgetConfigService.updateWidget(
                                 widgetId,
                                 request.title(),
                                 request.chartType(),
-                                request.configuration());
+                                request.configuration(),
+                                authentication.getName());
 
                 return ResponseEntity.ok(toResponse(widget));
         }
@@ -125,9 +140,12 @@ public class WidgetConfigController {
         // Delete widget
         @DeleteMapping("/{widgetId}")
         public ResponseEntity<String> deleteWidget(
-                        @PathVariable Long widgetId) {
+                        @PathVariable Long widgetId,
+                        Authentication authentication) {
 
-                widgetConfigService.deleteWidget(widgetId);
+                widgetConfigService.deleteWidget(
+                                widgetId,
+                                authentication.getName());
 
                 return ResponseEntity.ok("Widget deleted successfully");
         }
