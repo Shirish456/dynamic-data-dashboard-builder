@@ -6,12 +6,14 @@ import com.axlero.dashboard.entity.WidgetConfig;
 import com.axlero.dashboard.repository.DashboardRepository;
 import com.axlero.dashboard.repository.WidgetConfigRepository;
 import com.axlero.dashboard.exception.ResourceNotFoundException;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -24,8 +26,52 @@ public class WidgetConfigService {
         public WidgetConfigService(
                         WidgetConfigRepository widgetConfigRepository,
                         DashboardRepository dashboardRepository) {
+
                 this.widgetConfigRepository = widgetConfigRepository;
                 this.dashboardRepository = dashboardRepository;
+        }
+
+        // Verify that the dashboard belongs to the authenticated user
+        private Dashboard getOwnedDashboard(
+                        Long dashboardId,
+                        String ownerEmail) {
+
+                Dashboard dashboard = dashboardRepository.findById(dashboardId)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Dashboard not found"));
+
+                if (!dashboard.getWorkspace()
+                                .getOwner()
+                                .getEmail()
+                                .equals(ownerEmail)) {
+
+                        throw new ResourceNotFoundException(
+                                        "Dashboard not found");
+                }
+
+                return dashboard;
+        }
+
+        // Verify that the widget belongs to the authenticated user
+        private WidgetConfig getOwnedWidget(
+                        Long widgetId,
+                        String ownerEmail) {
+
+                WidgetConfig widget = widgetConfigRepository.findById(widgetId)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Widget not found"));
+
+                if (!widget.getDashboard()
+                                .getWorkspace()
+                                .getOwner()
+                                .getEmail()
+                                .equals(ownerEmail)) {
+
+                        throw new ResourceNotFoundException(
+                                        "Widget not found");
+                }
+
+                return widget;
         }
 
         // Create widget
@@ -33,7 +79,8 @@ public class WidgetConfigService {
                         String title,
                         String chartType,
                         Map<String, Object> configuration,
-                        Long dashboardId) {
+                        Long dashboardId,
+                        String ownerEmail) {
 
                 if (title == null || title.isBlank()) {
                         throw new IllegalArgumentException(
@@ -45,9 +92,8 @@ public class WidgetConfigService {
                                         "Chart type cannot be empty");
                 }
 
-                Dashboard dashboard = dashboardRepository.findById(dashboardId)
-                                .orElseThrow(() -> new IllegalArgumentException(
-                                                "Dashboard not found"));
+                Dashboard dashboard = getOwnedDashboard(
+                                dashboardId, ownerEmail);
 
                 WidgetConfig lastWidget = widgetConfigRepository
                                 .findFirstByDashboardOrderByPositionDesc(dashboard);
@@ -68,22 +114,23 @@ public class WidgetConfigService {
         }
 
         // Get all widgets by dashboard ID in saved order
-        public List<WidgetConfig> getWidgetsByDashboard(Long dashboardId) {
+        public List<WidgetConfig> getWidgetsByDashboard(
+                        Long dashboardId,
+                        String ownerEmail) {
 
-                Dashboard dashboard = dashboardRepository.findById(dashboardId)
-                                .orElseThrow(() -> new IllegalArgumentException(
-                                                "Dashboard not found"));
+                Dashboard dashboard = getOwnedDashboard(
+                                dashboardId, ownerEmail);
 
                 return widgetConfigRepository
                                 .findByDashboardOrderByPositionAsc(dashboard);
         }
 
         // Get widget by ID
-        public WidgetConfig getWidgetById(Long widgetId) {
+        public WidgetConfig getWidgetById(
+                        Long widgetId,
+                        String ownerEmail) {
 
-                return widgetConfigRepository.findById(widgetId)
-                                .orElseThrow(() -> new IllegalArgumentException(
-                                                "Widget not found"));
+                return getOwnedWidget(widgetId, ownerEmail);
         }
 
         // Update widget
@@ -91,9 +138,10 @@ public class WidgetConfigService {
                         Long widgetId,
                         String title,
                         String chartType,
-                        Map<String, Object> configuration) {
+                        Map<String, Object> configuration,
+                        String ownerEmail) {
 
-                WidgetConfig widget = getWidgetById(widgetId);
+                WidgetConfig widget = getOwnedWidget(widgetId, ownerEmail);
 
                 if (title == null || title.isBlank()) {
                         throw new IllegalArgumentException(
@@ -117,16 +165,20 @@ public class WidgetConfigService {
         @Transactional
         public List<WidgetConfig> reorderWidgets(
                         Long dashboardId,
-                        List<Long> widgetIds) {
+                        List<Long> widgetIds,
+                        String ownerEmail) {
 
-                Dashboard dashboard = dashboardRepository.findById(dashboardId)
-                                .orElseThrow(() -> new IllegalArgumentException(
-                                                "Dashboard not found"));
+                Dashboard dashboard = getOwnedDashboard(
+                                dashboardId, ownerEmail);
+
+                if (widgetIds == null) {
+                        throw new IllegalArgumentException(
+                                        "Widget IDs cannot be null");
+                }
 
                 List<WidgetConfig> existingWidgets = widgetConfigRepository
                                 .findByDashboardOrderByPositionAsc(dashboard);
 
-                // Reject duplicate IDs
                 Set<Long> requestedIds = new HashSet<>(widgetIds);
 
                 if (requestedIds.size() != widgetIds.size()) {
@@ -134,7 +186,6 @@ public class WidgetConfigService {
                                         "Duplicate widget IDs are not allowed");
                 }
 
-                // Ensure all and only this dashboard's widgets are included
                 Set<Long> existingIds = new HashSet<>();
 
                 for (WidgetConfig widget : existingWidgets) {
@@ -146,8 +197,7 @@ public class WidgetConfigService {
                                         "Widget IDs must match the widgets in this dashboard");
                 }
 
-                // Apply the new order
-                Map<Long, WidgetConfig> widgetMap = new java.util.HashMap<>();
+                Map<Long, WidgetConfig> widgetMap = new HashMap<>();
 
                 for (WidgetConfig widget : existingWidgets) {
                         widgetMap.put(widget.getId(), widget);
@@ -165,9 +215,13 @@ public class WidgetConfigService {
         }
 
         // Delete widget
-        public void deleteWidget(Long widgetId) {
+        public void deleteWidget(
+                        Long widgetId,
+                        String ownerEmail) {
 
-                WidgetConfig widget = getWidgetById(widgetId);
+                WidgetConfig widget = getOwnedWidget(
+                                widgetId, ownerEmail);
+
                 widgetConfigRepository.delete(widget);
         }
 }

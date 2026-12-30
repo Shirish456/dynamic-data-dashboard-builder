@@ -1,3 +1,4 @@
+
 import ChartPreview from "./pages/ChartPreview";
 import DatasetUpload from "./pages/DatasetUpload";
 import Widgets from "./pages/Widgets";
@@ -17,67 +18,74 @@ function App() {
     localStorage.getItem("token") ? "checking" : "register"
   );
 
+  const [currentUser, setCurrentUser] = useState(null);
+
   const [workspaces, setWorkspaces] = useState([]);
   const [dashboardCount, setDashboardCount] = useState(0);
   const [widgetCount, setWidgetCount] = useState(0);
   const [dataset, setDataset] = useState(null);
-  // Restore the latest dataset when the dashboard opens
-useEffect(() => {
-  if (currentView !== "dashboard") return;
 
-  const restoreDataset = async () => {
-    try {
-      const response = await api.get("/api/datasets");
-      const datasets = response.data;
-
-      if (datasets && datasets.length > 0) {
-        const latestDataset = datasets[datasets.length - 1];
-
-        const restoredDataset = {
-          id: latestDataset.id,
-          fileName: latestDataset.fileName,
-          fileType: latestDataset.fileType,
-          columns: JSON.parse(latestDataset.columnsJson),
-          rows: JSON.parse(latestDataset.dataJson),
-        };
-
-        setDataset(restoredDataset);
-
-      } else {
-        setDataset(null);
-      }
-    } catch (error) {
-      console.error("Dataset restoration failed:", error);
-    }
-  };
-
-  restoreDataset();
-}, [currentView]);
   const [loadingWorkspaces, setLoadingWorkspaces] = useState(false);
   const [workspaceError, setWorkspaceError] = useState("");
   const [overviewError, setOverviewError] = useState("");
 
-  // Validate JWT before allowing dashboard access
+  // Restore the latest dataset when the dashboard opens
+  useEffect(() => {
+    if (currentView !== "dashboard") return;
+
+    const restoreDataset = async () => {
+      try {
+        const response = await api.get("/api/datasets");
+        const datasets = response.data;
+
+        if (datasets && datasets.length > 0) {
+          const latestDataset = datasets[datasets.length - 1];
+
+          const restoredDataset = {
+            id: latestDataset.id,
+            fileName: latestDataset.fileName,
+            fileType: latestDataset.fileType,
+            columns: JSON.parse(latestDataset.columnsJson),
+            rows: JSON.parse(latestDataset.dataJson),
+          };
+
+          setDataset(restoredDataset);
+        } else {
+          setDataset(null);
+        }
+      } catch (error) {
+        console.error("Dataset restoration failed:", error);
+      }
+    };
+
+    restoreDataset();
+  }, [currentView]);
+
+  // Validate JWT and fetch authenticated user
   useEffect(() => {
     if (currentView !== "checking") return;
 
     const validateToken = async () => {
       try {
-        await api.get("/api/workspaces/owner/8");
+        const response = await api.get("/api/users/me");
+
+        setCurrentUser(response.data);
         setCurrentView("dashboard");
       } catch (error) {
         console.error("Token validation failed:", error);
+
         localStorage.removeItem("token");
+        setCurrentUser(null);
         setCurrentView("login");
       }
     };
 
     validateToken();
   }, [currentView]);
-  
+
   // Fetch workspaces, dashboards and widgets
   useEffect(() => {
-    if (currentView !== "dashboard") return;
+    if (currentView !== "dashboard" || !currentUser) return;
 
     const fetchOverviewData = async () => {
       setLoadingWorkspaces(true);
@@ -85,9 +93,9 @@ useEffect(() => {
       setOverviewError("");
 
       try {
-        // Fetch workspaces
+        // Fetch workspaces for the authenticated user
         const workspaceResponse = await api.get(
-          "/api/workspaces/owner/8"
+          `/api/workspaces/owner`
         );
 
         const workspaceData = workspaceResponse.data;
@@ -122,9 +130,9 @@ useEffect(() => {
         );
 
         setWidgetCount(allWidgets.length);
-
       } catch (error) {
         console.error("Overview data fetch error:", error);
+
         setOverviewError(
           "Unable to load dashboard or widget counts."
         );
@@ -134,7 +142,7 @@ useEffect(() => {
     };
 
     fetchOverviewData();
-  }, [currentView]);
+  }, [currentView, currentUser]);
 
   const renderPage = () => {
     switch (activePage) {
@@ -142,8 +150,12 @@ useEffect(() => {
         return (
           <>
             <div className="welcome-section">
-              <h2>Welcome to Dashboard</h2>
-              <p>Manage your workspaces and dashboards here.</p>
+              <h2>
+                Welcome, {currentUser?.name || "User"}!
+              </h2>
+              <p>
+                Manage your workspaces and dashboards here.
+              </p>
             </div>
 
             <div className="dashboard-cards">
@@ -200,7 +212,7 @@ useEffect(() => {
         );
 
       case "Workspaces":
-        return <Workspaces />;
+        return <Workspaces currentUser={currentUser} />;
 
       case "Dashboards":
         return <Dashboards />;
@@ -209,12 +221,13 @@ useEffect(() => {
         return <Widgets dataset={dataset} />;
 
       case "Dataset Upload":
-  return (
-    <DatasetUpload
-      dataset={dataset}
-      onDatasetLoaded={setDataset}
-    />
-  );
+        return (
+          <DatasetUpload
+            dataset={dataset}
+            onDatasetLoaded={setDataset}
+          />
+        );
+
       case "Chart Preview":
         return <ChartPreview />;
 
@@ -228,14 +241,16 @@ useEffect(() => {
 
   if (currentView === "register") {
     return (
-      <Register onGoToLogin={() => setCurrentView("login")} />
+      <Register
+        onGoToLogin={() => setCurrentView("login")}
+      />
     );
   }
 
   if (currentView === "login") {
     return (
       <Login
-        onLoginSuccess={() => setCurrentView("dashboard")}
+        onLoginSuccess={() => setCurrentView("checking")}
         onGoToRegister={() => setCurrentView("register")}
       />
     );
@@ -249,11 +264,14 @@ useEffect(() => {
     <DashboardLayout
       activePage={activePage}
       onNavigate={setActivePage}
+      currentUser={currentUser}
       onLogout={() => {
         localStorage.removeItem("token");
+        setCurrentUser(null);
         setWorkspaces([]);
         setDashboardCount(0);
         setWidgetCount(0);
+        setDataset(null);
         setCurrentView("login");
       }}
     >

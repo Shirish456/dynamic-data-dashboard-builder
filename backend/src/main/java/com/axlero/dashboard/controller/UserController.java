@@ -3,6 +3,8 @@ package com.axlero.dashboard.controller;
 
 import com.axlero.dashboard.entity.User;
 import com.axlero.dashboard.service.UserService;
+import com.axlero.dashboard.repository.UserRepository;
+import com.axlero.dashboard.exception.ResourceNotFoundException;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -13,16 +15,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
         private final UserService userService;
+        private final UserRepository userRepository;
 
-        public UserController(UserService userService) {
+        public UserController(
+                        UserService userService,
+                        UserRepository userRepository) {
                 this.userService = userService;
+                this.userRepository = userRepository;
         }
 
         public record RegisterRequest(
@@ -38,11 +43,18 @@ public class UserController {
         }
 
         @GetMapping("/me")
-        public ResponseEntity<Map<String, String>> getCurrentUser(
+        public ResponseEntity<UserResponse> getCurrentUser(
                         Authentication authentication) {
 
-                return ResponseEntity.ok(
-                                Map.of("email", authentication.getName()));
+                User user = userRepository.findByEmail(authentication.getName())
+                                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+                UserResponse response = new UserResponse(
+                                user.getId(),
+                                user.getName(),
+                                user.getEmail());
+
+                return ResponseEntity.ok(response);
         }
 
         @PostMapping

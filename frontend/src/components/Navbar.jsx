@@ -1,12 +1,15 @@
 
 import { useState } from "react";
 
-function Navbar({ onLogout }) {
+function Navbar({ onLogout, currentUser }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
 
+  const userName = currentUser?.name || "User";
+  const userEmail = currentUser?.email || "";
+  const avatarInitial = userName.trim().charAt(0).toUpperCase() || "U";
+
   const handleLogout = () => {
-    localStorage.removeItem("token");
     setShowProfile(false);
     onLogout();
   };
@@ -51,31 +54,37 @@ function Navbar({ onLogout }) {
               setShowNotifications(false);
             }}
           >
-            <span className="avatar">I</span>
-            <span>Induja</span>
+            <span className="avatar">{avatarInitial}</span>
+            <span>{userName}</span>
             <span className="dropdown-arrow">▾</span>
           </button>
 
           {showProfile && (
             <div className="dropdown-menu profile-menu">
               <div className="profile-info">
-                <span className="avatar">I</span>
+                <span className="avatar">{avatarInitial}</span>
                 <div>
-                  <strong>Induja</strong>
-                  <p>Dashboard User</p>
+                  <strong>{userName}</strong>
+                  <p>{userEmail}</p>
                 </div>
               </div>
 
               <div className="dropdown-divider"></div>
 
               <button
-                onClick={() => alert("Profile page will be added soon.")}
+                onClick={() => {
+                  setShowProfile(false);
+                  alert("Profile page will be added soon.");
+                }}
               >
                 My Profile
               </button>
 
               <button
-                onClick={() => alert("Account settings will be added soon.")}
+                onClick={() => {
+                  setShowProfile(false);
+                  alert("Account settings will be added soon.");
+                }}
               >
                 Account Settings
               </button>

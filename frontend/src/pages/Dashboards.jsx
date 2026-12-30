@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import "./Dashboards.css";
@@ -15,17 +16,21 @@ function Dashboards() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [selectedDashboard, setSelectedDashboard] = useState(null);
-const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsLoading, setDetailsLoading] = useState(false);
 
-  // Load workspaces
+  // Load only the authenticated user's workspaces
   useEffect(() => {
     const fetchWorkspaces = async () => {
       try {
-        const response = await api.get("/api/workspaces/owner/8");
+        setError("");
+
+        const response = await api.get("/api/workspaces/owner");
         setWorkspaces(response.data);
 
         if (response.data.length > 0) {
           setSelectedWorkspace(String(response.data[0].id));
+        } else {
+          setSelectedWorkspace("");
         }
       } catch (err) {
         console.error("Workspace loading error:", err);
@@ -40,6 +45,7 @@ const [detailsLoading, setDetailsLoading] = useState(false);
   useEffect(() => {
     if (!selectedWorkspace) {
       setDashboards([]);
+      setSelectedDashboard(null);
       return;
     }
 
@@ -55,7 +61,9 @@ const [detailsLoading, setDetailsLoading] = useState(false);
         setDashboards(response.data);
       } catch (err) {
         console.error("Dashboard loading error:", err);
-        setError("Unable to load dashboards.");
+        setError(
+          err.response?.data?.error || "Unable to load dashboards."
+        );
       } finally {
         setLoading(false);
       }
@@ -101,29 +109,33 @@ const [detailsLoading, setDetailsLoading] = useState(false);
     } catch (err) {
       console.error("Dashboard creation error:", err);
       setError(
-        err.response?.data?.message || "Failed to create dashboard."
+        err.response?.data?.error || "Failed to create dashboard."
       );
     } finally {
       setCreating(false);
     }
   };
+
   // View dashboard details
-const handleViewDashboard = async (dashboardId) => {
-  try {
-    setDetailsLoading(true);
-    setError("");
-    setSelectedDashboard(null);
+  const handleViewDashboard = async (dashboardId) => {
+    try {
+      setDetailsLoading(true);
+      setError("");
+      setSelectedDashboard(null);
 
-    const response = await api.get(`/api/dashboards/${dashboardId}`);
+      const response = await api.get(`/api/dashboards/${dashboardId}`);
 
-    setSelectedDashboard(response.data);
-  } catch (err) {
-    console.error("Dashboard details error:", err);
-    setError("Unable to load dashboard details.");
-  } finally {
-    setDetailsLoading(false);
-  }
-};
+      setSelectedDashboard(response.data);
+    } catch (err) {
+      console.error("Dashboard details error:", err);
+      setError(
+        err.response?.data?.error || "Unable to load dashboard details."
+      );
+    } finally {
+      setDetailsLoading(false);
+    }
+  };
+
   // Delete dashboard
   const handleDeleteDashboard = async (dashboard) => {
     const confirmDelete = window.confirm(
@@ -142,10 +154,16 @@ const handleViewDashboard = async (dashboardId) => {
         previous.filter((item) => item.id !== dashboard.id)
       );
 
+      if (selectedDashboard?.id === dashboard.id) {
+        setSelectedDashboard(null);
+      }
+
       setSuccess("Dashboard deleted successfully.");
     } catch (err) {
       console.error("Dashboard deletion error:", err);
-      setError("Failed to delete dashboard.");
+      setError(
+        err.response?.data?.error || "Failed to delete dashboard."
+      );
     }
   };
 
@@ -171,6 +189,7 @@ const handleViewDashboard = async (dashboardId) => {
             value={selectedWorkspace}
             onChange={(e) => setSelectedWorkspace(e.target.value)}
             required
+            disabled={workspaces.length === 0}
           >
             <option value="">Select Workspace</option>
 
@@ -239,12 +258,13 @@ const handleViewDashboard = async (dashboardId) => {
                     ? new Date(dashboard.createdAt).toLocaleString()
                     : "N/A"}
                 </small>
+
                 <button
-  className="view-dashboard-btn"
-  onClick={() => handleViewDashboard(dashboard.id)}
->
-  View Details
-</button>
+                  className="view-dashboard-btn"
+                  onClick={() => handleViewDashboard(dashboard.id)}
+                >
+                  View Details
+                </button>
 
                 <button
                   className="delete-dashboard-btn"
@@ -257,53 +277,54 @@ const handleViewDashboard = async (dashboardId) => {
           </div>
         )}
       </div>
+
       {detailsLoading && <p>Loading dashboard details...</p>}
 
-{selectedDashboard && (
-  <div className="dashboard-modal-overlay">
-    <div className="dashboard-modal">
-      <button
-        className="close-modal-btn"
-        onClick={() => setSelectedDashboard(null)}
-      >
-        ×
-      </button>
+      {selectedDashboard && (
+        <div className="dashboard-modal-overlay">
+          <div className="dashboard-modal">
+            <button
+              className="close-modal-btn"
+              onClick={() => setSelectedDashboard(null)}
+            >
+              ×
+            </button>
 
-      <h2>Dashboard Details</h2>
+            <h2>Dashboard Details</h2>
 
-      <p>
-        <strong>Title:</strong> {selectedDashboard.title}
-      </p>
+            <p>
+              <strong>Title:</strong> {selectedDashboard.title}
+            </p>
 
-      <p>
-        <strong>Description:</strong>{" "}
-        {selectedDashboard.description || "No description"}
-      </p>
+            <p>
+              <strong>Description:</strong>{" "}
+              {selectedDashboard.description || "No description"}
+            </p>
 
-      <p>
-        <strong>Dashboard ID:</strong> {selectedDashboard.id}
-      </p>
+            <p>
+              <strong>Dashboard ID:</strong> {selectedDashboard.id}
+            </p>
 
-      <p>
-        <strong>Workspace ID:</strong> {selectedDashboard.workspaceId}
-      </p>
+            <p>
+              <strong>Workspace ID:</strong> {selectedDashboard.workspaceId}
+            </p>
 
-      <p>
-        <strong>Created At:</strong>{" "}
-        {selectedDashboard.createdAt
-          ? new Date(selectedDashboard.createdAt).toLocaleString()
-          : "N/A"}
-      </p>
+            <p>
+              <strong>Created At:</strong>{" "}
+              {selectedDashboard.createdAt
+                ? new Date(selectedDashboard.createdAt).toLocaleString()
+                : "N/A"}
+            </p>
 
-      <button
-        className="close-details-btn"
-        onClick={() => setSelectedDashboard(null)}
-      >
-        Close
-      </button>
-    </div>
-  </div>
-)}
+            <button
+              className="close-details-btn"
+              onClick={() => setSelectedDashboard(null)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
