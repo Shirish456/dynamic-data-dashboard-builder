@@ -49,7 +49,6 @@ public class SecurityConfig {
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-
         source.registerCorsConfiguration("/**", configuration);
 
         return source;
@@ -65,7 +64,15 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/users",
-                                "/api/auth/login")
+                                "/api/auth/login",
+
+                                // Swagger UI
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+
+                                // OpenAPI documentation
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml")
                         .permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
