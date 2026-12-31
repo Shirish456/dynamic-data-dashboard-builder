@@ -584,3 +584,39 @@
 [data-theme="dark"] .widget-success {
   color: #86efac;
 }
+
+/* Light chart text for dark Widgets cards only */
+
+.managed-widget-card .chart-renderer
+.recharts-cartesian-axis-tick-value,
+.managed-widget-card .chart-renderer
+.recharts-polar-angle-axis-tick-value,
+.managed-widget-card .chart-renderer
+.recharts-polar-radius-axis-tick-value,
+.managed-widget-card .chart-renderer
+.recharts-legend-item-text,
+.managed-widget-card .chart-renderer
+.recharts-label {
+  fill: #F8FAFC !important;
+  color: #F8FAFC !important;
+  opacity: 1 !important;
+  font-weight: 600 !important;
+}
+
+.managed-widget-card .chart-renderer
+.recharts-cartesian-axis-line,
+.managed-widget-card .chart-renderer
+.recharts-cartesian-axis-tick-line {
+  stroke: #CBD5E1 !important;
+}
+
+.managed-widget-card .chart-renderer
+.recharts-cartesian-grid line {
+  stroke: #64748B !important;
+}
+
+/* Chart legend */
+.managed-widget-card .chart-renderer
+.recharts-legend-wrapper {
+  color: #F8FAFC !important;
+}

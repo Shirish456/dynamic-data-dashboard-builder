@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import ChartRenderer from "../components/ChartRenderer";
 import "./Dashboards.css";
 
 function Dashboards() {
@@ -15,8 +16,14 @@ function Dashboards() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
   const [selectedDashboard, setSelectedDashboard] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
+
+  // Day 19: Dashboard widget states
+  const [dashboardWidgets, setDashboardWidgets] = useState([]);
+  const [widgetsLoading, setWidgetsLoading] = useState(false);
+  const [widgetsError, setWidgetsError] = useState("");
 
   // Load only the authenticated user's workspaces
   useEffect(() => {
@@ -46,6 +53,7 @@ function Dashboards() {
     if (!selectedWorkspace) {
       setDashboards([]);
       setSelectedDashboard(null);
+      setDashboardWidgets([]);
       return;
     }
 
@@ -116,24 +124,133 @@ function Dashboards() {
     }
   };
 
-  // View dashboard details
+  // Day 19: Fetch dashboard details and its widgets
   const handleViewDashboard = async (dashboardId) => {
     try {
       setDetailsLoading(true);
+      setWidgetsLoading(true);
+
       setError("");
+      setWidgetsError("");
+
       setSelectedDashboard(null);
+      setDashboardWidgets([]);
 
-      const response = await api.get(`/api/dashboards/${dashboardId}`);
+      // Fetch dashboard details
+      const dashboardResponse = await api.get(
+        `/api/dashboards/${dashboardId}`
+      );
 
-      setSelectedDashboard(response.data);
+      setSelectedDashboard(dashboardResponse.data);
+
+      // Fetch widgets belonging to this dashboard
+      const widgetsResponse = await api.get(
+        `/api/widgets/dashboard/${dashboardId}`
+      );
+
+      // Fetch the correct dataset for each widget
+      const widgetsWithDatasets = await Promise.all(
+        widgetsResponse.data.map(async (widget) => {
+          const configuration = widget.configuration || {};
+
+          // Metric widgets already contain calculated chart data
+          if (configuration.dataMode === "METRIC") {
+            return {
+              ...widget,
+              dataset: null,
+            };
+          }
+
+          const datasetId = configuration.datasetId;
+
+          if (!datasetId) {
+            return {
+              ...widget,
+              dataset: null,
+              datasetError:
+                "Dataset ID not saved for this widget.",
+            };
+          }
+
+          try {
+            const datasetResponse = await api.get(
+              `/api/datasets/${datasetId}`
+            );
+
+            const dataset = datasetResponse.data;
+
+            // Dataset API stores rows in dataJson
+            let datasetRows = dataset.rows || [];
+
+            if (!datasetRows.length && dataset.dataJson) {
+              try {
+                datasetRows =
+                  typeof dataset.dataJson === "string"
+                    ? JSON.parse(dataset.dataJson)
+                    : dataset.dataJson;
+              } catch (parseError) {
+                console.error(
+                  "Dataset JSON parsing error:",
+                  parseError
+                );
+              }
+            }
+
+            return {
+              ...widget,
+              dataset: {
+                ...dataset,
+                rows: datasetRows,
+              },
+            };
+          } catch (err) {
+            console.error(
+              `Dataset loading error for widget ${widget.id}:`,
+              err
+            );
+
+            return {
+              ...widget,
+              dataset: null,
+              datasetError:
+                "Unable to load this widget's dataset.",
+            };
+          }
+        })
+      );
+
+      setDashboardWidgets(widgetsWithDatasets);
     } catch (err) {
       console.error("Dashboard details error:", err);
+
       setError(
-        err.response?.data?.error || "Unable to load dashboard details."
+        err.response?.data?.error ||
+          "Unable to load dashboard details."
       );
+
+      setWidgetsError("Unable to load dashboard widgets.");
     } finally {
       setDetailsLoading(false);
+      setWidgetsLoading(false);
     }
+  };
+
+  // Prepare chart configuration
+  const getWidgetChartConfiguration = (widget) => {
+    const savedConfiguration = widget.configuration || {};
+
+    let chartData = [];
+
+    if (savedConfiguration.dataMode === "METRIC") {
+      chartData = savedConfiguration.data || [];
+    } else if (widget.dataset?.rows) {
+      chartData = widget.dataset.rows;
+    }
+
+    return {
+      ...savedConfiguration,
+      data: chartData,
+    };
   };
 
   // Delete dashboard
@@ -156,6 +273,7 @@ function Dashboards() {
 
       if (selectedDashboard?.id === dashboard.id) {
         setSelectedDashboard(null);
+        setDashboardWidgets([]);
       }
 
       setSuccess("Dashboard deleted successfully.");
@@ -172,7 +290,9 @@ function Dashboards() {
       <div className="dashboards-header">
         <div>
           <h2>Dashboard Management</h2>
-          <p>Create and manage dashboards inside your workspaces.</p>
+          <p>
+            Create and manage dashboards inside your workspaces.
+          </p>
         </div>
       </div>
 
@@ -243,11 +363,15 @@ function Dashboards() {
         ) : (
           <div className="dashboard-list">
             {dashboards.map((dashboard) => (
-              <div className="managed-dashboard-card" key={dashboard.id}>
+              <div
+                className="managed-dashboard-card"
+                key={dashboard.id}
+              >
                 <h4>{dashboard.title}</h4>
 
                 <p>
-                  {dashboard.description || "No description provided."}
+                  {dashboard.description ||
+                    "No description provided."}
                 </p>
 
                 <small>Dashboard ID: {dashboard.id}</small>
@@ -255,20 +379,26 @@ function Dashboards() {
                 <small>
                   Created:{" "}
                   {dashboard.createdAt
-                    ? new Date(dashboard.createdAt).toLocaleString()
+                    ? new Date(
+                        dashboard.createdAt
+                      ).toLocaleString()
                     : "N/A"}
                 </small>
 
                 <button
                   className="view-dashboard-btn"
-                  onClick={() => handleViewDashboard(dashboard.id)}
+                  onClick={() =>
+                    handleViewDashboard(dashboard.id)
+                  }
                 >
                   View Details
                 </button>
 
                 <button
                   className="delete-dashboard-btn"
-                  onClick={() => handleDeleteDashboard(dashboard)}
+                  onClick={() =>
+                    handleDeleteDashboard(dashboard)
+                  }
                 >
                   Delete
                 </button>
@@ -285,7 +415,10 @@ function Dashboards() {
           <div className="dashboard-modal">
             <button
               className="close-modal-btn"
-              onClick={() => setSelectedDashboard(null)}
+              onClick={() => {
+                setSelectedDashboard(null);
+                setDashboardWidgets([]);
+              }}
             >
               ×
             </button>
@@ -293,32 +426,93 @@ function Dashboards() {
             <h2>Dashboard Details</h2>
 
             <p>
-              <strong>Title:</strong> {selectedDashboard.title}
+              <strong>Title:</strong>{" "}
+              {selectedDashboard.title}
             </p>
 
             <p>
               <strong>Description:</strong>{" "}
-              {selectedDashboard.description || "No description"}
+              {selectedDashboard.description ||
+                "No description"}
             </p>
 
             <p>
-              <strong>Dashboard ID:</strong> {selectedDashboard.id}
+              <strong>Dashboard ID:</strong>{" "}
+              {selectedDashboard.id}
             </p>
 
             <p>
-              <strong>Workspace ID:</strong> {selectedDashboard.workspaceId}
+              <strong>Workspace ID:</strong>{" "}
+              {selectedDashboard.workspaceId}
             </p>
 
             <p>
               <strong>Created At:</strong>{" "}
               {selectedDashboard.createdAt
-                ? new Date(selectedDashboard.createdAt).toLocaleString()
+                ? new Date(
+                    selectedDashboard.createdAt
+                  ).toLocaleString()
                 : "N/A"}
             </p>
 
+            {/* Day 19: Dashboard widget previews */}
+            <div className="dashboard-widgets-section">
+              <h3>Dashboard Widgets</h3>
+
+              {widgetsLoading ? (
+                <p>Loading widgets...</p>
+              ) : widgetsError ? (
+                <p className="dashboard-error">
+                  {widgetsError}
+                </p>
+              ) : dashboardWidgets.length === 0 ? (
+                <p>
+                  No widgets have been added to this dashboard yet.
+                </p>
+              ) : (
+                <div className="dashboard-widgets-grid">
+                  {dashboardWidgets.map((widget) => {
+                    const chartConfiguration =
+                      getWidgetChartConfiguration(widget);
+
+                    return (
+                      <div
+                        className="dashboard-widget-preview"
+                        key={widget.id}
+                      >
+                        <div className="dashboard-widget-header">
+                          <h4>{widget.title}</h4>
+
+                          <span>{widget.chartType}</span>
+                        </div>
+
+                        {widget.datasetError ? (
+                          <p className="dashboard-error">
+                            {widget.datasetError}
+                          </p>
+                        ) : chartConfiguration.data.length === 0 ? (
+                          <p>No chart data available.</p>
+                        ) : (
+                          <div className="dashboard-chart-container">
+                            <ChartRenderer
+                              chartType={widget.chartType}
+                              configuration={chartConfiguration}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             <button
               className="close-details-btn"
-              onClick={() => setSelectedDashboard(null)}
+              onClick={() => {
+                setSelectedDashboard(null);
+                setDashboardWidgets([]);
+              }}
             >
               Close
             </button>

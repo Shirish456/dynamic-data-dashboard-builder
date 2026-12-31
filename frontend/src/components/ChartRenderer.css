@@ -1,0 +1,30 @@
+
+/* Force readable chart text across all chart types */
+
+.chart-renderer .recharts-cartesian-axis-tick-value,
+.chart-renderer .recharts-polar-angle-axis-tick-value,
+.chart-renderer .recharts-polar-radius-axis-tick-value,
+.chart-renderer .recharts-legend-item-text,
+.chart-renderer .recharts-label {
+  fill: #1e293b !important;
+  color: #1e293b !important;
+  opacity: 1 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.chart-renderer .recharts-cartesian-axis-line,
+.chart-renderer .recharts-cartesian-axis-tick-line {
+  stroke: #475569 !important;
+  opacity: 1 !important;
+}
+
+.chart-renderer .recharts-cartesian-grid line {
+  stroke: #cbd5e1 !important;
+  opacity: 1 !important;
+}
+
+.chart-renderer .recharts-legend-wrapper {
+  color: #1e293b !important;
+  opacity: 1 !important;
+}
