@@ -1,31 +1,44 @@
 
+/* ================================
+   LOGIN PAGE
+================================ */
+
 .login-page {
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f3f5f9;
+  padding: 20px;
+  box-sizing: border-box;
+  background: var(--login-page-bg);
   font-family: Arial, sans-serif;
+  transition: background 0.25s ease;
 }
 
 .login-container {
   width: 380px;
+  max-width: 100%;
   padding: 35px;
-  background: white;
-  border-radius: 14px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+  background: var(--login-card-bg);
+  border: 1px solid var(--login-border);
+  border-radius: 16px;
+  box-shadow: var(--login-shadow);
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .login-container h2 {
   text-align: center;
-  color: #1e293b;
-  margin-bottom: 10px;
+  color: var(--login-heading);
+  margin: 8px 0 12px;
+  font-size: 30px;
 }
 
-.login-container p {
+.login-container > p {
   text-align: center;
-  color: #64748b;
-  margin-bottom: 25px;
+  color: var(--login-muted);
+  margin-bottom: 30px;
+  font-size: 16px;
 }
 
 .login-container form {
@@ -35,30 +48,42 @@
 }
 
 .login-container input {
-  padding: 13px;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid var(--login-input-border);
+  border-radius: 9px;
   font-size: 15px;
   outline: none;
+  color: var(--login-text);
+  background: var(--login-input-bg);
+  transition: 0.2s ease;
+}
+
+.login-container input::placeholder {
+  color: var(--login-placeholder);
 }
 
 .login-container input:focus {
   border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 .login-container button {
   width: 100%;
-  padding: 13px;
+  padding: 14px;
   background: #2563eb;
   color: white;
   border: none;
-  border-radius: 7px;
-  font-size: 15px;
+  border-radius: 9px;
+  font-size: 16px;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.login-container button:hover {
+.login-container button:hover:not(:disabled) {
   background: #1d4ed8;
+  transform: translateY(-1px);
 }
 
 .login-container button:disabled {
@@ -68,13 +93,84 @@
 
 .login-container .register-link {
   margin-top: 15px;
-  background: #1e293b;
+  background: var(--login-secondary-btn);
 }
 
 .login-container .register-link:hover {
-  background: #334155;
+  background: var(--login-secondary-hover);
 }
 
 .login-container .message {
-  margin-top: 15px;
+  margin: 15px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  color: var(--login-message-text);
+  background: var(--login-message-bg);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ================================
+   LIGHT THEME
+================================ */
+
+:root,
+[data-theme="light"] {
+  --login-page-bg: #f3f5f9;
+  --login-card-bg: #ffffff;
+  --login-border: #e2e8f0;
+  --login-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+
+  --login-heading: #1e293b;
+  --login-text: #1e293b;
+  --login-muted: #64748b;
+
+  --login-input-bg: #ffffff;
+  --login-input-border: #cbd5e1;
+  --login-placeholder: #94a3b8;
+
+  --login-secondary-btn: #1e293b;
+  --login-secondary-hover: #334155;
+
+  --login-message-bg: #eff6ff;
+  --login-message-text: #1d4ed8;
+}
+
+/* ================================
+   DARK THEME
+================================ */
+
+[data-theme="dark"] {
+  --login-page-bg: #0f172a;
+  --login-card-bg: #1e293b;
+  --login-border: #334155;
+  --login-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+
+  --login-heading: #f8fafc;
+  --login-text: #f8fafc;
+  --login-muted: #94a3b8;
+
+  --login-input-bg: #334155;
+  --login-input-border: #475569;
+  --login-placeholder: #94a3b8;
+
+  --login-secondary-btn: #334155;
+  --login-secondary-hover: #475569;
+
+  --login-message-bg: #1e3a5f;
+  --login-message-text: #bfdbfe;
+}
+
+/* ================================
+   MOBILE RESPONSIVENESS
+================================ */
+
+@media (max-width: 480px) {
+  .login-container {
+    padding: 25px 20px;
+  }
+
+  .login-container h2 {
+    font-size: 26px;
+  }
 }

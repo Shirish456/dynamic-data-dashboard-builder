@@ -1,31 +1,42 @@
 
 .register-page {
   min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f3f5f9;
+  padding: 24px;
+  background: var(--page-bg, #f3f5f9);
+  color: var(--text-primary, #1e293b);
   font-family: Arial, sans-serif;
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
 .register-container {
-  width: 380px;
+  width: 100%;
+  max-width: 380px;
   padding: 35px;
-  background: white;
+  box-sizing: border-box;
+  background: var(--surface, #ffffff);
+  color: var(--text-primary, #1e293b);
+  border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 14px;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .register-container h2 {
   text-align: center;
-  color: #1e293b;
-  margin-bottom: 10px;
+  color: var(--text-primary, #1e293b);
+  margin: 0 0 10px;
+  font-size: 28px;
 }
 
 .register-container p {
   text-align: center;
-  color: #64748b;
-  margin-bottom: 25px;
+  color: var(--text-secondary, #64748b);
+  margin: 0 0 25px;
 }
 
 .register-container form {
@@ -35,19 +46,31 @@
 }
 
 .register-container input {
+  width: 100%;
+  box-sizing: border-box;
   padding: 13px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-color, #cbd5e1);
   border-radius: 7px;
   font-size: 15px;
   outline: none;
+  color: var(--text-primary, #1e293b);
+  background: var(--input-bg, #ffffff);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.register-container input::placeholder {
+  color: var(--text-secondary, #94a3b8);
 }
 
 .register-container input:focus {
   border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .register-container button,
 .dashboard-link {
+  width: 100%;
+  box-sizing: border-box;
   padding: 13px;
   background: #2563eb;
   color: white;
@@ -55,6 +78,7 @@
   border-radius: 7px;
   font-size: 15px;
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .register-container button:hover,
@@ -68,21 +92,26 @@
 }
 
 .register-container .message {
-  margin-top: 15px;
+  margin: 15px 0 0;
   color: #15803d;
+  font-size: 14px;
 }
+
 .dashboard-link {
-  width: 100%;
   margin-top: 15px;
-  padding: 13px;
   background: #1e293b;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  font-size: 15px;
-  cursor: pointer;
 }
 
 .dashboard-link:hover {
   background: #334155;
+}
+
+@media (max-width: 480px) {
+  .register-container {
+    padding: 25px 20px;
+  }
+
+  .register-container h2 {
+    font-size: 24px;
+  }
 }
