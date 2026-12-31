@@ -157,12 +157,10 @@ public class MetricService {
         validateField(dataset, field);
         validateGroupBy(dataset, groupBy);
 
-        List<DatasetRow> rows = datasetRowRepository.findByDataset_Id(datasetId);
-
-        rows = rows.stream()
-                .filter(row -> matchesFilters(
-                        row.getRowData(), filters))
-                .toList();
+        // Fetch rows using custom PostgreSQL JSONB filtering
+        List<DatasetRow> rows = datasetRowRepository.findRowsByDatasetAndFilters(
+                datasetId,
+                filters);
 
         // Organize rows into groups
         Map<String, List<JsonNode>> groups = new LinkedHashMap<>();
@@ -184,7 +182,7 @@ public class MetricService {
                     key -> new ArrayList<>()).add(row.getRowData());
         }
 
-        // Calculate the selected operation for each group
+        // Calculate selected operation for each group
         List<Map<String, Object>> results = new ArrayList<>();
 
         for (Map.Entry<String, List<JsonNode>> entry : groups.entrySet()) {
@@ -349,7 +347,6 @@ public class MetricService {
     }
 
     // Validate filters
-
     private void validateFilters(
             Dataset dataset,
             List<MetricRequest.MetricFilter> filters) {
@@ -411,91 +408,7 @@ public class MetricService {
         }
     }
 
-    // Check whether a row matches all filters
-    private boolean matchesFilters(
-            JsonNode rowData,
-            List<MetricRequest.MetricFilter> filters) {
-
-        if (filters == null || filters.isEmpty()) {
-            return true;
-        }
-
-        for (MetricRequest.MetricFilter filter : filters) {
-
-            JsonNode actualValue = rowData.get(filter.field());
-
-            if (actualValue == null || actualValue.isNull()) {
-
-                if (filter.operator().equalsIgnoreCase("NOT_EQUALS")) {
-                    continue;
-                }
-
-                return false;
-            }
-
-            String actual = actualValue.asText();
-            String expected = filter.value();
-
-            boolean matches;
-
-            switch (filter.operator().toUpperCase(Locale.ROOT)) {
-
-                case "EQUALS":
-                    matches = actual.equalsIgnoreCase(expected);
-                    break;
-
-                case "NOT_EQUALS":
-                    matches = !actual.equalsIgnoreCase(expected);
-                    break;
-
-                case "CONTAINS":
-                    matches = actual.toLowerCase(Locale.ROOT)
-                            .contains(
-                                    expected.toLowerCase(Locale.ROOT));
-                    break;
-
-                case "GREATER_THAN":
-                    matches = compareValues(actual, expected) > 0;
-                    break;
-
-                case "LESS_THAN":
-                    matches = compareValues(actual, expected) < 0;
-                    break;
-
-                case "GREATER_THAN_OR_EQUAL":
-                    matches = compareValues(actual, expected) >= 0;
-                    break;
-
-                case "LESS_THAN_OR_EQUAL":
-                    matches = compareValues(actual, expected) <= 0;
-                    break;
-
-                default:
-                    throw new IllegalArgumentException(
-                            "Unsupported filter operator");
-            }
-
-            if (!matches) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    // Compare numeric values when possible, otherwise compare text
-    private int compareValues(String actual, String expected) {
-
-        try {
-            return new BigDecimal(actual.trim())
-                    .compareTo(new BigDecimal(expected.trim()));
-
-        } catch (NumberFormatException e) {
-            return actual.compareToIgnoreCase(expected);
-        }
-    }
-
-    // Calculate a non-grouped metric after filtering
+    // Calculate a non-grouped metric after database filtering
     private MetricResponse calculateFilteredMetric(
             Long datasetId,
             String operation,
@@ -503,12 +416,10 @@ public class MetricService {
             List<MetricRequest.MetricFilter> filters,
             String email) {
 
-        List<DatasetRow> rows = datasetRowRepository.findByDataset_Id(datasetId);
-
-        rows = rows.stream()
-                .filter(row -> matchesFilters(
-                        row.getRowData(), filters))
-                .toList();
+        // Fetch rows using custom PostgreSQL JSONB filtering
+        List<DatasetRow> rows = datasetRowRepository.findRowsByDatasetAndFilters(
+                datasetId,
+                filters);
 
         BigDecimal total = BigDecimal.ZERO;
         BigDecimal min = null;
