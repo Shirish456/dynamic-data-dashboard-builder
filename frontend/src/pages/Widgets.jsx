@@ -464,12 +464,17 @@ const handleCalculateMetric = async () => {
       return;
     }
 
-    const payload = {
+const payload = {
   title: title.trim(),
   chartType,
   configuration: {
     ...configuration,
+
+    // Save the dataset used by this widget
+    datasetId: dataset?.id ?? null,
+
     dataMode,
+
     ...(dataMode === "METRIC"
       ? {
           metricOperation,

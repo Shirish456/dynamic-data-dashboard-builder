@@ -7,7 +7,8 @@ import java.util.List;
 
 @Repository
 public interface DatasetRowRepository
-        extends JpaRepository<DatasetRow, Long> {
+        extends JpaRepository<DatasetRow, Long>,
+        DatasetRowRepositoryCustom {
 
     List<DatasetRow> findByDataset_Id(Long datasetId);
 
